@@ -104,13 +104,13 @@
 
   <!-- CSS -->
   <link rel="stylesheet" href="styles/reset.css">
-    <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/tokens.css">
   <link rel="stylesheet" href="styles/components/nav.css">
   <link rel="stylesheet" href="styles/components/ticker.css">
   <link rel="stylesheet" href="styles/components/whatsapp-fab.css">
   <link rel="stylesheet" href="styles/components/page-loader.css">
   <link rel="stylesheet" href="styles/responsive.css">
-<link rel="stylesheet" href="styles/common.css">
+  <link rel="stylesheet" href="styles/common.css">
   <link rel="stylesheet" href="styles/sobre-nosotros.css">
 
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
@@ -147,7 +147,7 @@
   </script>
 </head>
 
-<body>
+<body class="about-page">
   <!-- Barra de carga: se oculta cuando el chrome y los estilos están listos -->
   <div class="page-loader" id="page-loader" role="status" aria-live="polite" aria-label="Cargando">
     <div class="page-loader__inner">
@@ -166,34 +166,84 @@
     <div id="header-container"></div>
   </header>
 
-  <main>
-    <section id="about-us" class="about-us content-card">
-      <h2>Sobre nosotros</h2>
-      <p>
-        Somos un grupo de desarrolladores que amamos nuestra cultura champetera y queremos crear herramientas del pueblo
-        y para el pueblo, para que todos puedan divertirse y disfrutar mezclando champeta.<br><br>
-        Nos gusta la bacanería, ese movimiento que solo los costeños entendemos: el relajo, el vacile, el goce de cada
-        día. No hay nada más hermoso que escuchar una buena champeta mientras tocamos la batería y sentimos cómo se
-        integra con el ritmo.<br><br>
-        Una cerveza, la compañía de los seres queridos, amigos y vecinos, donde todo el barrio baila y disfruta, donde
-        todos somos iguales. ¡Eso es champeta, eso es alegría, eso es comunidad!
+  <main class="about-main">
+    <section class="page-hero" aria-labelledby="about-heading">
+      <h1 id="about-heading" class="page-hero__title">Sobre nosotros</h1>
+      <p class="page-hero__lead">
+        Herramientas del pueblo y para el pueblo: hechas con amor por nuestra cultura champetera y nuestra comunidad.
       </p>
-      <p>La comunidad de champeteros y samplistas también se reúne en WhatsApp para compartir ritmos, sonidos e ideas. <a href="contactanos.html">Conoce cómo unirte</a>.</p>
+    </section>
+
+    <section id="about-us" class="about-story" aria-labelledby="story-heading">
+      <article class="about-story__card">
+        <h2 id="story-heading">Nuestra esencia</h2>
+        <p>Somos un grupo de desarrolladores que amamos nuestra cultura champetera y construimos herramientas abiertas para que cualquiera pueda divertirse mezclando champeta.</p>
+        <p>Nos gusta la bacanería, ese movimiento que solo los costeños entendemos: el relajo, el vacile y el goce de cada día. No hay nada más sabroso que escuchar una buena champeta mientras tocas la batería y sientes cómo encaja el ritmo.</p>
+        <p>Una cerveza, la compañía de los seres queridos, amigos y vecinos, donde todo el barrio baila y disfruta, donde todos somos iguales.</p>
+      </article>
+
+      <aside class="about-quote" aria-label="Frase de la comunidad">
+        <p class="about-quote__text">«¡Esto es champeta, esto es alegría, esto es comunidad!»</p>
+        <span class="about-quote__tag">Del barrio para el navegador</span>
+      </aside>
+    </section>
+
+    <section class="about-pillars" aria-label="Lo que nos mueve">
+      <div class="about-pillar">
+        <div class="about-pillar__head">
+          <i class="fa-solid fa-drum" aria-hidden="true"></i>
+          <h2>Gratis y abierto</h2>
+        </div>
+        <p>Sin cuentas, sin pagos y sin instalar programas. Abres la página y ya estás tocando.</p>
+      </div>
+      <div class="about-pillar">
+        <div class="about-pillar__head">
+          <i class="fa-solid fa-people-group" aria-hidden="true"></i>
+          <h2>Hecho con la gente</h2>
+        </div>
+        <p>Las grabaciones, la mejora en iPhone y los sonidos reales nacen de ideas del grupo de WhatsApp.</p>
+      </div>
+      <div class="about-pillar">
+        <div class="about-pillar__head">
+          <i class="fa-solid fa-music" aria-hidden="true"></i>
+          <h2>Cultura pick up viva</h2>
+        </div>
+        <p>Preservamos sonidos clásicos de Yamaha DD14, DD07, Casio SK-5, timbales y voces para las nuevas generaciones.</p>
+      </div>
     </section>
 
     <section id="contributors" class="contributors content-card" aria-labelledby="contributors-heading">
-      <h2 id="contributors-heading">Colaboradores</h2>
+      <div class="contributors__bar" aria-hidden="true">
+        <span class="contributors__model">Créditos del barrio</span>
+        <span class="contributors__dots">
+          <span class="is-green"></span>
+          <span class="is-yellow"></span>
+          <span class="is-red"></span>
+        </span>
+      </div>
+      <div class="contributors__head">
+        <h2 id="contributors-heading">Colaboradores</h2>
+        <p>Gracias a cada persona que aporta sonidos, ideas y reportes para que la batería siga creciendo.</p>
+      </div>
       <ul class="contributors-list">
         <li><strong>Dominick</strong> — sonidos de la batería 🥁</li>
         <li><strong>Alekey</strong> — idea de grabar lo que tocás en la batería 🎙️</li>
         <li><strong>Cesar Garay</strong> — sugerencia para mejorar la vista móvil en iPhone 📱</li>
         <li><strong>Marvin Barraz</strong> — gracias por estas mejoras ⚡</li>
       </ul>
+      <div class="about-actions">
+        <a href="virtual.html" class="about-btn about-btn--primary">
+          <i class="fa-solid fa-drum" aria-hidden="true"></i> Tocar la batería
+        </a>
+        <a href="contactanos.html" class="about-btn about-btn--secondary">
+          <i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Sumarte al grupo
+        </a>
+      </div>
     </section>
   </main>
 
   <footer>
-    <p id="footer-year">© Batería Champetera Virtual. Todos los derechos reservados. v.1.0</p>
+    <p id="footer-year">© Batería Champetera Virtual <span id="year-footer"></span>. Todos los derechos reservados. v.2.0</p>
   </footer>
 
   <script type="module" src="js/sobre-nosotros.js"></script>

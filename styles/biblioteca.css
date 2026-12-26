@@ -5,6 +5,7 @@
 
 .library-wide {
   max-width: min(1120px, calc(100% - var(--layout-content-gutter)));
+  margin-top: 0.75rem;
 }
 
 .library-intro-card h2,
@@ -265,7 +266,7 @@
   justify-content: space-between;
   gap: 0.6rem;
   width: 100%;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0.45rem 0.7rem;
   border: none;
   border-radius: var(--borde-radius);
@@ -727,7 +728,7 @@ body:has(.library-selection-bar:not([hidden])) {
   width: 100%;
   min-height: 48px;
   border: none;
-  background: var(--color-whatsapp);
+  background: var(--color-whatsapp-btn);
   color: var(--color-blanco);
   font-size: var(--font-size-md);
   text-decoration: none;
@@ -735,7 +736,7 @@ body:has(.library-selection-bar:not([hidden])) {
 }
 
 .library-wa-join:hover {
-  background: var(--color-whatsapp-hover);
+  background: var(--color-whatsapp-btn-hover);
 }
 
 .library-wa-already {

@@ -44,6 +44,11 @@
 
   --color-principal: var(--palette-green);
   --color-principal-hover: color-mix(in srgb, var(--palette-green) 78%, var(--palette-black));
+  /* Accessible green tokens (WCAG AA >= 4.5:1 for white text on buttons & green links on cream) */
+  --color-principal-btn: color-mix(in srgb, var(--palette-green) 80%, var(--palette-black));
+  --color-principal-text: color-mix(in srgb, var(--palette-green) 72%, var(--palette-black));
+  --color-green-light: color-mix(in srgb, var(--palette-green) 65%, var(--palette-white));
+  --color-red-text: color-mix(in srgb, var(--palette-red) 84%, var(--palette-black));
   /* Anillo de foco visible (Accesibilidad / WCAG 2.4.7) */
   --focus-ring: color-mix(in srgb, var(--palette-ink) 82%, var(--color-brand-yellow));
   --color-secundario: var(--palette-red);
@@ -59,6 +64,8 @@
   --color-error: var(--palette-red);
   --color-whatsapp: var(--palette-whatsapp);
   --color-whatsapp-hover: var(--palette-whatsapp-hover);
+  --color-whatsapp-btn: color-mix(in srgb, var(--palette-whatsapp) 58%, var(--palette-black));
+  --color-whatsapp-btn-hover: color-mix(in srgb, var(--palette-whatsapp) 48%, var(--palette-black));
 
   /* =========================================================
    * SURFACES / TEXT
@@ -215,8 +222,8 @@
   --bp-tablet-min: 768px;
   --bp-desktop-min: 1024px;
 
-  /* Cinta retirada (petición usuario) — la var queda en 0 para cálculos del nav */
-  --ticker-block-height: 0;
+  /* Cinta retirada (petición usuario) — requiere unidad px para calc() */
+  --ticker-block-height: 0px;
 
   --nav-container-name: site-nav;
   --nav-mobile-max: 767px;

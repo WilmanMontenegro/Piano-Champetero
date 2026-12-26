@@ -1,115 +1,156 @@
 /* =====================================================
-   contactanos.html
-   Multiple top-level cards (main > section.content-card),
-   same pattern as sobre-nosotros — no mega-card, no card-in-card.
-   Text roles: --color-display / --color-text / --color-text-muted
+   contactanos.html — Split armonioso (comunidad WhatsApp + formulario)
+   Alineado con tokens y el lenguaje visual de index/sobre-nosotros.
    ===================================================== */
 
-.contact-intro-card h2,
-.contact-whatsapp-card h2,
-.contact-form-card h2 {
-  font-size: clamp(2.2em, 5vw, 3em);
-  text-align: center;
-  margin-bottom: 0.8em;
-  color: var(--color-display);
+.contact-layout {
+  display: grid;
+  grid-template-columns: minmax(260px, 0.88fr) minmax(0, 1.32fr);
+  align-items: stretch;
+  gap: 1.4rem;
+  width: min(var(--layout-content-max), calc(100% - var(--layout-content-gutter)));
+  margin: 1.25rem auto 2.5rem;
 }
 
-.contact-intro {
-  font-size: var(--font-size-md);
-  color: var(--color-text-muted);
-  text-align: center;
+.contact-layout:has(#contact-whatsapp-cta[hidden]) {
+  grid-template-columns: 1fr;
+}
+
+.contact-layout > .content-card {
+  width: 100%;
+  max-width: none;
   margin: 0;
-  line-height: var(--line-height-relaxed);
 }
 
-/* WhatsApp CTA — plain content inside its own top-level card */
+/* ---------- Panel comunidad WhatsApp (atardecer verde) ---------- */
 .contact-whatsapp-card {
-  text-align: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 2rem 1.65rem;
+  border: 2px solid color-mix(in srgb, var(--palette-cream) 45%, transparent);
+  border-radius: 20px;
+  background:
+    linear-gradient(155deg, rgba(0, 128, 68, 0.90) 0%, rgba(16, 42, 28, 0.92) 100%),
+    url('../images/bateria-champetera-atardecer.webp') center / cover no-repeat;
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.22);
+  color: var(--palette-white);
+  text-align: left;
 }
 
 .contact-option {
-  max-width: 28rem;
-  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.9rem;
+  margin: 0;
 }
 
 .contact-icon {
-  font-size: 2.5em;
-  color: var(--color-whatsapp);
-  margin-bottom: 0.5em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--palette-yellow);
+  margin: 0;
 }
 
 .contact-icon svg {
-  width: 1.1em;
-  height: 1.1em;
-  color: var(--color-whatsapp);
+  width: 28px;
+  height: 28px;
+  color: var(--palette-yellow);
+}
+
+.contact-whatsapp-card h2 {
+  margin: 0;
+  text-align: left;
+  font-family: var(--font-display);
+  font-size: clamp(1.55rem, 2.8vw, 1.95rem);
+  line-height: 1.12;
+  color: var(--palette-yellow);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
 }
 
 .contact-option p {
-  font-size: var(--font-size-sm);
-  color: var(--color-text-muted);
-  margin: 0 0 1em;
-  line-height: var(--line-height-tight);
+  font-size: 0.96rem;
+  color: rgba(255, 255, 255, 0.9);
+  margin: 0;
+  line-height: 1.56;
 }
 
 .contact-button {
   display: inline-flex;
   align-items: center;
-  gap: 0.5em;
-  background: var(--gradient-btn-primary);
-  color: var(--btn-primary-fg);
+  justify-content: center;
+  gap: 0.55em;
+  height: 48px;
+  padding: 0 1.35rem;
+  margin-top: 0.35rem;
+  border-radius: var(--borde-radius-grande);
+  font-weight: 800;
+  font-size: 0.95rem;
   text-decoration: none;
-  padding: 0.6em 1.2em;
-  border-radius: var(--borde-radius);
-  font-weight: bold;
-  text-shadow: var(--btn-primary-shadow-text);
-  transition: background 0.2s, box-shadow 0.2s;
-  box-shadow: var(--sombra-btn);
-}
-
-.contact-button:hover {
-  background: var(--gradient-btn-primary-hover);
-  box-shadow: var(--sombra-btn-hover);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+  transition: background 0.16s ease, transform 0.14s ease, box-shadow 0.16s ease;
 }
 
 .contact-button--whatsapp {
-  background: var(--color-whatsapp);
+  background: var(--palette-yellow);
+  color: var(--palette-ink);
   text-shadow: none;
 }
 
 .contact-button--whatsapp:hover {
-  background: var(--color-whatsapp-hover);
+  background: var(--palette-cream);
+  transform: translateY(-2px);
 }
 
 .contact-button__icon {
   display: inline-flex;
-  width: 1.35em;
-  height: 1.35em;
+  width: 1.25em;
+  height: 1.25em;
   flex-shrink: 0;
 }
 
 .contact-button__icon svg {
   width: 100%;
   height: 100%;
-  color: var(--color-blanco);
+  color: var(--palette-ink);
 }
 
-/* Form card */
+/* ---------- Tarjeta del formulario ---------- */
+.contact-form-card {
+  padding: 2rem clamp(1.35rem, 3vw, 2.2rem);
+  border-radius: 20px;
+}
+
+.contact-form-card h2 {
+  margin: 0 0 1.25rem;
+  text-align: left;
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 3vw, 2rem);
+  color: var(--color-display);
+}
+
 .contact-form {
   max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
+  margin: 0;
+  text-align: left;
 }
 
 .form-group {
-  margin-bottom: 1.5em;
+  margin-bottom: 1.15em;
 }
 
 .form-group label {
   display: flex;
-  margin-bottom: 0.6em;
+  margin-bottom: 0.45em;
   font-weight: 700;
   color: var(--color-text);
-  font-size: var(--font-size-md);
+  font-size: 0.92rem;
   align-items: center;
 }
 
@@ -123,14 +164,14 @@
 .form-group select,
 .form-group textarea {
   width: 100%;
-  padding: 0.8em 1em;
-  border: 2px solid var(--color-gris-medio);
-  border-radius: var(--borde-radius-grande);
+  padding: 0.78em 0.95em;
+  border: 1.5px solid color-mix(in srgb, var(--color-brand-dark) 20%, transparent);
+  border-radius: 12px;
   font-family: inherit;
-  font-size: var(--font-size-sm);
+  font-size: 0.95rem;
   color: var(--color-text);
   background: var(--color-surface);
-  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
   box-sizing: border-box;
 }
 
@@ -144,14 +185,18 @@
 
 .form-group textarea {
   resize: vertical;
-  min-height: 120px;
+  min-height: 128px;
   line-height: var(--line-height-normal);
 }
 
 .form-row {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 1.2em;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 1rem;
+}
+
+.form-row .form-group:last-child {
+  grid-column: 1 / -1;
 }
 
 .form-group--full {
@@ -161,25 +206,25 @@
 .send-button {
   display: inline-flex;
   align-items: center;
-  gap: 0.8em;
-  background: var(--gradient-btn-primary);
-  color: var(--btn-primary-fg);
-  border: none;
+  justify-content: center;
+  gap: 0.55em;
+  height: 48px;
+  padding: 0 1.6rem;
+  margin-top: 0.4rem;
+  border: 2px solid color-mix(in srgb, var(--palette-green) 70%, var(--palette-black));
   border-radius: var(--borde-radius-grande);
+  background: var(--color-principal-btn);
+  color: var(--palette-white);
   font-family: inherit;
-  font-weight: bold;
-  font-size: var(--font-size-md);
+  font-weight: 800;
+  font-size: 0.96rem;
   cursor: pointer;
-  padding: 0.9em 1.8em;
-  margin-top: 1.5em;
-  text-shadow: var(--btn-primary-shadow-text);
-  transition: background 0.2s, box-shadow 0.2s, transform 0.2s;
-  box-shadow: var(--sombra-btn);
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--palette-green) 28%, rgba(0, 0, 0, 0.18));
+  transition: filter 0.14s ease, transform 0.14s ease;
 }
 
 .send-button:hover {
-  background: var(--gradient-btn-primary-hover);
-  box-shadow: var(--sombra-btn-hover);
+  filter: brightness(1.06);
   transform: translateY(-2px);
 }
 
@@ -187,10 +232,14 @@
   transform: translateY(0);
 }
 
+.send-button:focus-visible,
+.contact-button:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
 .confirmation-content #back-to-form {
   margin-top: 1em;
-  padding: 0.7em 1.2em;
-  font-size: 0.95em;
 }
 
 .confirmation-message {
@@ -235,22 +284,37 @@
   margin-bottom: 0.6em;
 }
 
-.confirmation-content h4 {
+.confirmation-content h3 {
   color: var(--color-text);
-  margin: 0.8em 0;
-  font-size: clamp(1.5em, 4vw, 1.8em);
-  font-weight: bold;
+  margin: 0.6em 0;
+  font-size: clamp(1.45em, 4vw, 1.75em);
+  font-family: var(--font-display);
 }
 
 .confirmation-content p {
   color: var(--color-text-muted);
-  margin-bottom: 2em;
+  margin-bottom: 1.5em;
   font-size: var(--font-size-md);
   line-height: var(--line-height-normal);
 }
 
-@media (max-width: 767px) {
+@media (max-width: 820px) {
+  .contact-layout {
+    grid-template-columns: 1fr;
+    gap: 1.15rem;
+  }
+
+  .contact-button {
+    width: 100%;
+  }
+}
+
+@media (max-width: 600px) {
   .form-row {
     grid-template-columns: 1fr;
+  }
+
+  .send-button {
+    width: 100%;
   }
 }

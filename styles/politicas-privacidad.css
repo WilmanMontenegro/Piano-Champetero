@@ -1,31 +1,71 @@
 /* =====================================================
    politicas-privacidad.html
-   Text roles: tokens.css → --color-display / --color-text / --color-text-muted
+   Lectura clara con ritmo visual alineado al resto del sitio.
    ===================================================== */
 
 .policy-container {
   color: var(--color-text);
   text-align: left;
+  padding: 2rem clamp(1.35rem, 3.5vw, 2.5rem);
+  border-radius: 20px;
 }
 
-.policy-container > .page-title {
-  text-align: center;
-  color: var(--color-display);
+.policy-container > section {
+  max-width: 72ch;
+  padding: 1.15rem 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--palette-ink) 10%, transparent);
+}
+
+[data-theme="dark"] .policy-container > section {
+  border-bottom-color: rgba(255, 255, 255, 0.1);
+}
+
+.policy-container > section:first-child {
+  padding-top: 0;
+}
+
+.policy-container > section:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
 }
 
 .policy-container section h2 {
-  font-size: var(--font-size-xl);
-  margin-top: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: clamp(1.25rem, 2.4vw, 1.55rem);
+  margin: 0 0 0.6rem;
   text-align: left;
   color: var(--color-display);
+}
+
+.policy-container section h2::before {
+  content: '';
+  flex-shrink: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--palette-green);
+}
+
+.policy-container > section:nth-child(3n + 2) h2::before {
+  background: var(--palette-yellow);
+}
+
+.policy-container > section:nth-child(3n + 3) h2::before {
+  background: var(--palette-red);
 }
 
 .policy-container p,
 .policy-container li {
-  font-size: var(--font-size-md);
-  line-height: var(--line-height-normal);
+  font-size: 0.98rem;
+  line-height: 1.62;
   text-align: left;
   color: var(--color-text-muted);
+}
+
+.policy-container p:last-child {
+  margin-bottom: 0;
 }
 
 .policy-container strong {
@@ -33,10 +73,9 @@
   font-weight: 700;
 }
 
-/* Listas con bullets (sobrescribe el estilo soft-bar de common.css) */
 .policy-container ul {
-  margin: 0 0 1rem 0;
-  padding-left: 1.25rem;
+  margin: 0.4rem 0 0.6rem;
+  padding-left: 1.35rem;
   list-style-type: disc;
   list-style-position: outside;
 }
@@ -45,23 +84,29 @@
   color: var(--color-text-muted);
   background: none;
   border: none;
-  padding: 0.15em 0;
-  margin-bottom: 0.4em;
+  padding: 0.2em 0;
+  margin-bottom: 0.35em;
   border-radius: 0;
 }
 
 .policy-container a {
-  color: var(--color-principal);
+  color: var(--color-principal-text);
+  font-weight: 700;
   text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+[data-theme="dark"] .policy-container a {
+  color: var(--color-green-light);
 }
 
 @media (max-width: 640px) {
-  .policy-container section h2 {
-    font-size: var(--font-size-lg);
+  .policy-container {
+    padding: 1.45rem 1.2rem;
   }
 
   .policy-container p,
   .policy-container li {
-    font-size: var(--font-size-sm);
+    font-size: 0.94rem;
   }
 }

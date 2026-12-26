@@ -11,19 +11,19 @@
   align-items: center;
   gap: 0.4em;
   padding: 0.55em 0.65em 0.55em 0.4em;
-  background: var(--color-whatsapp);
+  background: var(--color-whatsapp-btn);
   color: var(--color-blanco);
   text-decoration: none;
   font-weight: 700;
   font-size: 0.8125rem;
-  line-height: 1;
+  line-height: 1.2;
   border-radius: 999px;
-  box-shadow: 0 4px 18px rgba(37, 211, 102, 0.45), var(--sombra-btn-hover);
+  box-shadow: 0 4px 18px rgba(37, 211, 102, 0.35), var(--sombra-btn-hover);
   transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
 }
 
 .whatsapp-fab:hover {
-  background: var(--color-whatsapp-hover);
+  background: var(--color-whatsapp-btn-hover);
   transform: translateY(-2px);
   box-shadow: 0 6px 22px rgba(37, 211, 102, 0.55), var(--sombra-btn-hover);
 }

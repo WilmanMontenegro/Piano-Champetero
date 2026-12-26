@@ -183,26 +183,33 @@ export async function loadHeader() {
   } catch (err) {
     console.error('loadHeader failed, injecting fallback header:', err);
     const fallback = `
-      <h1 class="title">Batería Champetera Virtual</h1>
-      <button type="button" class="theme-toggle theme-toggle--header" data-theme-toggle aria-pressed="false" title="Cambiar a tema oscuro">
-        <i class="fa-solid fa-moon" data-theme-icon aria-hidden="true"></i>
-        <span data-theme-label>Oscuro</span>
-      </button>
-      <nav class="main-nav">
-        <button class="nav-hamburger" id="nav-hamburger" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="nav-menu">
-          <span></span>
-          <span></span>
-          <span></span>
+      <div class="site-header-inner">
+        <a href="index.html" class="site-brand" aria-label="Batería Champetera Virtual — Inicio">
+          <img src="favicon.png" alt="" class="site-brand__logo" width="34" height="34">
+          <span class="site-brand__name">Batería Champetera</span>
+        </a>
+        <div id="nav-container">
+          <nav class="main-nav" aria-label="Navegación principal">
+            <button class="nav-hamburger" id="nav-hamburger" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="nav-menu">
+              <span></span>
+              <span></span>
+              <span></span>
+            </button>
+            <ul class="nav-menu" id="nav-menu">
+              <li><a href="index.html" id="nav-home">Inicio</a></li>
+              <li><a href="virtual.html" id="nav-virtual">Batería</a></li>
+              <li><a href="biblioteca.html" id="nav-library">Biblioteca</a></li>
+              <li><a href="sobre-nosotros.html" id="nav-about">Nosotros</a></li>
+              <li><a href="contactanos.html" id="nav-contact">Contacto</a></li>
+              <li><a href="politicas-privacidad.html" id="nav-privacy">Políticas</a></li>
+            </ul>
+          </nav>
+        </div>
+        <button type="button" class="theme-toggle theme-toggle--header" data-theme-toggle aria-pressed="false" title="Cambiar a tema oscuro">
+          <i class="fa-solid fa-moon" data-theme-icon aria-hidden="true"></i>
+          <span data-theme-label>Oscuro</span>
         </button>
-        <ul class="nav-menu" id="nav-menu">
-          <li><a href="index.html" id="nav-home">Inicio</a></li>
-          <li><a href="virtual.html" id="nav-virtual">Batería Champetera</a></li>
-          <li><a href="biblioteca.html" id="nav-library">Biblioteca de sonidos</a></li>
-          <li><a href="sobre-nosotros.html" id="nav-about">Sobre nosotros</a></li>
-          <li><a href="politicas-privacidad.html" id="nav-privacy">Políticas de privacidad</a></li>
-          <li><a href="contactanos.html" id="nav-contact">Contáctanos</a></li>
-        </ul>
-      </nav>
+      </div>
     `;
     headerContainer.innerHTML = fallback;
     // mark active link

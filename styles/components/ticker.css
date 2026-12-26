@@ -63,7 +63,8 @@
   100% { transform: translate3d(-50%, 0, 0); }
 }
 
-.contributor-ticker:hover .ticker-content {
+.contributor-ticker:hover .ticker-content,
+.contributor-ticker:focus-within .ticker-content {
   animation-play-state: paused;
 }
 
