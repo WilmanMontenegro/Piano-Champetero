@@ -4,7 +4,7 @@ import {
   WHATSAPP_COMMUNITY_URL,
   WHATSAPP_COMMUNITY_LABEL,
   THEME_STORAGE_KEY,
-  UPDATE_BANNER,
+  UPDATE_MODAL,
 } from './site-config.js';
 import { WHATSAPP_GROUP_ICON_SVG, WHATSAPP_FAB_ICON_SVG } from './whatsapp-group-icon.js';
 
@@ -248,69 +248,98 @@ export function initWhatsAppFab() {
   document.body.appendChild(link);
 }
 
-/** Compact dismissible "Novedades" banner right below the header. */
-export function initUpdateBanner() {
-  if (!UPDATE_BANNER || !UPDATE_BANNER.items?.length) return;
+/** Premium one-time "Novedades" modal (index.html / virtual.html). */
+export function initUpdateModal() {
+  if (!UPDATE_MODAL || !UPDATE_MODAL.items?.length) return;
   const pageFile = window.location.pathname.split('/').pop() || 'index.html';
-  if (!['index.html', 'virtual.html', 'biblioteca.html'].includes(pageFile)) return;
-  if (document.getElementById('update-banner')) return;
+  if (!['index.html', 'virtual.html'].includes(pageFile)) return;
+  if (document.getElementById('updates-modal')) return;
 
-  const storageKey = `pianoChampeteroUpdateBanner_${UPDATE_BANNER.id}`;
+  const storageKey = `pianoChampeteroUpdatesModal_${UPDATE_MODAL.id}`;
   try {
     if (localStorage.getItem(storageKey) === '1') return;
   } catch { /* ignore */ }
 
-  const header = document.querySelector('header');
-  if (!header || !header.parentNode) return;
+  const modal = document.createElement('div');
+  modal.id = 'updates-modal';
+  modal.className = 'updates-modal';
+  modal.setAttribute('role', 'dialog');
+  modal.setAttribute('aria-modal', 'true');
+  modal.setAttribute('aria-labelledby', 'updates-modal-title');
 
-  const banner = document.createElement('aside');
-  banner.id = 'update-banner';
-  const isHome = pageFile === 'index.html';
-  banner.className = 'update-banner' + (isHome ? ' update-banner--hero' : '');
-  banner.setAttribute('aria-label', 'Novedades de la página');
-
-  const itemsHtml = UPDATE_BANNER.items
-    .map((html) => `<li>${html}</li>`)
+  const itemsHtml = UPDATE_MODAL.items
+    .map(
+      (item) => `
+      <li class="updates-modal__item">
+        <span class="updates-modal__icon" aria-hidden="true">
+          <i class="${item.icon}"></i>
+        </span>
+        <div class="updates-modal__text">
+          <strong>${item.title}</strong>
+          <p>${item.desc}</p>
+        </div>
+      </li>`
+    )
     .join('');
 
-  if (isHome) {
-    banner.innerHTML = `
-      <div class="update-banner__body">
-        <span class="update-banner__badge">${UPDATE_BANNER.title}</span>
-        <p class="update-banner__headline">¡Recién salido! <strong>Biblioteca con 2,956 sonidos</strong> + ZIP gratis y <strong>respuesta táctil más rápida</strong></p>
-        <ul class="update-banner__chips">
-          <li><i class="fa-solid fa-music" aria-hidden="true"></i> +346 Casio SK-5</li>
-          <li><i class="fa-solid fa-bolt" aria-hidden="true"></i> Más rápido en celular</li>
-          <li><i class="fa-brands fa-apple" aria-hidden="true"></i> Arreglo iPhone silencio</li>
-        </ul>
-      </div>
-      <div class="update-banner__actions">
-        <a href="biblioteca.html" class="update-banner__cta">
-          Ver biblioteca <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-        </a>
-        <button type="button" class="update-banner__close" aria-label="Cerrar novedades">
+  modal.innerHTML = `
+    <div class="updates-modal__card">
+      <div class="updates-modal__hero">
+        <button type="button" class="updates-modal__close" data-updates-close aria-label="Cerrar novedades">
           <i class="fa-solid fa-xmark" aria-hidden="true"></i>
         </button>
+        <h2 id="updates-modal-title" class="updates-modal__title">${UPDATE_MODAL.title}</h2>
+        <p class="updates-modal__subtitle">${UPDATE_MODAL.subtitle}</p>
       </div>
-    `;
-  } else {
-    banner.innerHTML = `
-      <div class="update-banner__body">
-        <span class="update-banner__badge">${UPDATE_BANNER.title}</span>
-        <ul class="update-banner__list">${itemsHtml}</ul>
+      <div class="updates-modal__body">
+        <ul class="updates-modal__list">${itemsHtml}</ul>
+        <div class="updates-modal__actions">
+          <a href="${UPDATE_MODAL.ctaHref}" class="updates-modal__primary" data-updates-cta>
+            <i class="fa-solid fa-folder-open" aria-hidden="true"></i> ${UPDATE_MODAL.ctaLabel}
+          </a>
+          <button type="button" class="updates-modal__secondary" data-updates-close>
+            ${UPDATE_MODAL.dismissLabel}
+          </button>
+        </div>
       </div>
-      <button type="button" class="update-banner__close" aria-label="Cerrar novedades">
-        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
-      </button>
-    `;
-  }
+    </div>
+  `;
 
-  banner.querySelector('.update-banner__close')?.addEventListener('click', () => {
+  const markSeen = () => {
     try { localStorage.setItem(storageKey, '1'); } catch { /* ignore */ }
-    banner.remove();
+  };
+
+  const closeModal = () => {
+    markSeen();
+    modal.classList.remove('is-open');
+    window.setTimeout(() => modal.remove(), 220);
+  };
+
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) {
+      closeModal();
+      return;
+    }
+    const target = e.target instanceof Element ? e.target : null;
+    if (target?.closest('[data-updates-close]')) {
+      closeModal();
+      return;
+    }
+    if (target?.closest('[data-updates-cta]')) {
+      markSeen();
+    }
   });
 
-  header.insertAdjacentElement('afterend', banner);
+  const onKeydown = (e) => {
+    if (e.key === 'Escape' && document.getElementById('updates-modal')) {
+      document.removeEventListener('keydown', onKeydown);
+      closeModal();
+    }
+  };
+  document.addEventListener('keydown', onKeydown);
+
+  document.body.appendChild(modal);
+  requestAnimationFrame(() => modal.classList.add('is-open'));
 }
 
 /** Header + nav + cinta — llamar al inicio de cada página */
@@ -318,7 +347,7 @@ export async function initSiteChrome() {
   await Promise.all([loadHeader(), loadContributorTicker()]);
   initHamburgerMenu();
   initWhatsAppFab();
-  initUpdateBanner();
+  initUpdateModal();
   initTheme();
 }
 

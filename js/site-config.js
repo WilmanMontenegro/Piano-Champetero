@@ -101,18 +101,37 @@ export const CONTRIBUTORS = [
 export const TICKER_CONTRIBUTORS = CONTRIBUTORS;
 
 /**
- * Dismissible update banner shown once below the header (index/virtual/biblioteca).
- * Bump `id` to show a fresh announcement to returning users. Set `null` to hide.
+ * Dismissible "Novedades" modal shown once on index/virtual.
+ * Bump `id` to show a fresh release announcement to returning users. Set `null` to disable.
  */
-export const UPDATE_BANNER = {
-  id: '2026-12-25-v346-lanzamiento',
-  title: '¡Novedades!',
+export const UPDATE_MODAL = {
+  id: '2026-12-25-v347-modal',
+  title: '¡Lo nuevo en la batería!',
+  subtitle: 'Actualización de diciembre · Gratis para toda la comunidad',
+  ctaHref: 'biblioteca.html',
+  ctaLabel: 'Explorar biblioteca',
+  dismissLabel: '¡A tocar!',
   items: [
-    '<strong>Biblioteca de sonidos</strong> con descarga individual y en ZIP <a href="biblioteca.html">aquí</a>',
-    '<strong>+346 sonidos nuevos</strong> del Casio SK-5 (bancos de notas, voces, efectos y pistas)',
-    '<strong>Más rápido en móvil:</strong> toque instantáneo y audio arreglado en <strong>iPhone</strong> (incluso en silencio)',
+    {
+      icon: 'fa-solid fa-file-zipper',
+      title: 'Biblioteca con pestañas y descarga en ZIP',
+      desc: '2,956 archivos WAV y MP3 organizados por pack. Escucha en un clic y descarga suelto o en ZIP, sin contraseñas.',
+    },
+    {
+      icon: 'fa-solid fa-music',
+      title: '+346 sonidos nuevos del Casio SK-5',
+      desc: 'Los 8 bancos de notas (chorus, flauta, pipe organ, trompetas, vibráfono, super, dog y piano), voces, efectos y pistas.',
+    },
+    {
+      icon: 'fa-solid fa-bolt',
+      title: 'Toque más rápido y arreglo para iPhone',
+      desc: 'Respuesta táctil directa, recorte automático de silencio inicial y audio en iPhone incluso en modo silencio.',
+    },
   ],
 };
+
+/** Legacy export kept for compatibility; disabled in favor of UPDATE_MODAL. */
+export const UPDATE_BANNER = null;
 
 /**
  * Static ticker lines (HTML allowed for links).
