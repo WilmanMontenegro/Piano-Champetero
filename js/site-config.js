@@ -105,7 +105,7 @@ export const TICKER_CONTRIBUTORS = CONTRIBUTORS;
  * Bump `id` to show a fresh announcement to returning users. Set `null` to hide.
  */
 export const UPDATE_BANNER = {
-  id: '2026-12-25-sk5-library-mobile',
+  id: '2026-12-25-v346-lanzamiento',
   title: '¡Novedades!',
   items: [
     '<strong>Biblioteca de sonidos</strong> con descarga individual y en ZIP <a href="biblioteca.html">aquí</a>',

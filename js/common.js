@@ -265,22 +265,45 @@ export function initUpdateBanner() {
 
   const banner = document.createElement('aside');
   banner.id = 'update-banner';
-  banner.className = 'update-banner';
+  const isHome = pageFile === 'index.html';
+  banner.className = 'update-banner' + (isHome ? ' update-banner--hero' : '');
   banner.setAttribute('aria-label', 'Novedades de la página');
 
   const itemsHtml = UPDATE_BANNER.items
     .map((html) => `<li>${html}</li>`)
     .join('');
 
-  banner.innerHTML = `
-    <div class="update-banner__body">
-      <span class="update-banner__badge">${UPDATE_BANNER.title}</span>
-      <ul class="update-banner__list">${itemsHtml}</ul>
-    </div>
-    <button type="button" class="update-banner__close" aria-label="Cerrar novedades">
-      <i class="fa-solid fa-xmark" aria-hidden="true"></i>
-    </button>
-  `;
+  if (isHome) {
+    banner.innerHTML = `
+      <div class="update-banner__body">
+        <span class="update-banner__badge">${UPDATE_BANNER.title}</span>
+        <p class="update-banner__headline">¡Recién salido! <strong>Biblioteca con 2,956 sonidos</strong> + ZIP gratis y <strong>respuesta táctil más rápida</strong></p>
+        <ul class="update-banner__chips">
+          <li><i class="fa-solid fa-music" aria-hidden="true"></i> +346 Casio SK-5</li>
+          <li><i class="fa-solid fa-bolt" aria-hidden="true"></i> Más rápido en celular</li>
+          <li><i class="fa-brands fa-apple" aria-hidden="true"></i> Arreglo iPhone silencio</li>
+        </ul>
+      </div>
+      <div class="update-banner__actions">
+        <a href="biblioteca.html" class="update-banner__cta">
+          Ver biblioteca <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+        </a>
+        <button type="button" class="update-banner__close" aria-label="Cerrar novedades">
+          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+      </div>
+    `;
+  } else {
+    banner.innerHTML = `
+      <div class="update-banner__body">
+        <span class="update-banner__badge">${UPDATE_BANNER.title}</span>
+        <ul class="update-banner__list">${itemsHtml}</ul>
+      </div>
+      <button type="button" class="update-banner__close" aria-label="Cerrar novedades">
+        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+      </button>
+    `;
+  }
 
   banner.querySelector('.update-banner__close')?.addEventListener('click', () => {
     try { localStorage.setItem(storageKey, '1'); } catch { /* ignore */ }
