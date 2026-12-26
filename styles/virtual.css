@@ -2923,6 +2923,7 @@ ul.sampler-list::-webkit-scrollbar-thumb:hover {
   }
 
   .virtual-page .controls-bar {
+    order: 0;
     padding: 0.15rem 0.35rem;
     gap: 5px;
     row-gap: 6px;
@@ -2930,6 +2931,10 @@ ul.sampler-list::-webkit-scrollbar-thumb:hover {
     justify-content: center;
     align-content: flex-start;
     align-items: center;
+  }
+
+  .virtual-page .edit-mode-hint {
+    order: 1;
   }
 
   /* Wrap only when Más panel is open (overflow class) */
@@ -3159,9 +3164,10 @@ ul.sampler-list::-webkit-scrollbar-thumb:hover {
   }
 
   .virtual-page .audio-viz-panel {
+    order: 2;
     width: calc(100% - 0.85rem);
     max-width: 440px;
-    margin: 0.2rem auto 0;
+    margin: 0.2rem auto 0.1rem;
     padding: 0.25rem 0.75rem 0.35rem;
     border-radius: 12px;
     box-sizing: border-box;
@@ -3219,8 +3225,8 @@ ul.sampler-list::-webkit-scrollbar-thumb:hover {
     z-index: 5;
     width: calc(100% - 0.85rem);
     max-width: 440px;
-    margin: 0.2rem auto 0;
-    padding: 0.45rem 0.85rem 0.25rem;
+    margin: 0.15rem auto 0;
+    padding: 0.3rem 0.75rem 0.2rem;
     gap: 0 0.75rem;
     flex-direction: initial;
     flex-wrap: initial;
@@ -3228,10 +3234,10 @@ ul.sampler-list::-webkit-scrollbar-thumb:hover {
     align-items: end;
     align-content: initial;
     box-sizing: border-box;
-    border-radius: 16px;
-    background: color-mix(in srgb, var(--palette-night-card) 74%, transparent);
-    border: 1px solid color-mix(in srgb, var(--palette-cream) 34%, transparent);
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--palette-night-card) 72%, transparent);
+    border: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
     backdrop-filter: blur(6px);
     -webkit-backdrop-filter: blur(6px);
   }
@@ -3252,10 +3258,10 @@ ul.sampler-list::-webkit-scrollbar-thumb:hover {
   .virtual-page .battery-rate-container {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: auto 44px;
+    grid-template-rows: auto 28px;
     width: 100%;
     max-width: none;
-    padding: 0.1rem 0;
+    padding: 0;
     gap: 0 0.25rem;
     align-items: center;
   }
@@ -3264,9 +3270,9 @@ ul.sampler-list::-webkit-scrollbar-thumb:hover {
     flex-shrink: 0;
     grid-column: 2;
     grid-row: 2;
-    min-height: 44px;
+    min-height: 28px;
     margin: 0;
-    padding: 0 0.15rem;
+    padding: 0 0.1rem;
   }
 
   .virtual-page .battery-rate {
@@ -3274,13 +3280,18 @@ ul.sampler-list::-webkit-scrollbar-thumb:hover {
     grid-row: 2;
     width: 100%;
     min-width: 0;
-    min-height: 44px;
+    min-height: 28px;
+    height: 28px;
+    margin: 0;
   }
 
   .virtual-page .battery-volume {
     grid-column: 1 / -1;
     grid-row: 2;
     width: 100%;
+    min-height: 28px;
+    height: 28px;
+    margin: 0;
   }
 
   .virtual-page .battery-volume-container,
@@ -3291,7 +3302,7 @@ ul.sampler-list::-webkit-scrollbar-thumb:hover {
   .virtual-page .battery-volume-container {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: auto 44px;
+    grid-template-rows: auto 28px;
     align-items: center;
   }
 
@@ -3322,6 +3333,7 @@ ul.sampler-list::-webkit-scrollbar-thumb:hover {
   }
 
   .virtual-page .kit-play {
+    order: 3;
     flex-direction: column;
     gap: 0.25rem;
     flex: 1 1 auto;
@@ -3355,7 +3367,7 @@ ul.sampler-list::-webkit-scrollbar-thumb:hover {
   }
 
   .virtual-page .audio-viz-panel {
-    margin: 0.15rem auto 0;
+    margin: 0.2rem auto 0.1rem;
   }
 }
 

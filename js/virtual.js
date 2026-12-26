@@ -1724,8 +1724,8 @@ const PAD_LAYOUT_BY_TIER = {
     // No low artificial cap — padSquareSize already fits avail box (keeps ~safe margins).
     maxCap: 168,
     minPad: 44,
-    volFloor: 64,
-    volExtra: 8,
+    volFloor: 54,
+    volExtra: 6,
     sizeScale: 1,
     pickLayout: true,
   },
