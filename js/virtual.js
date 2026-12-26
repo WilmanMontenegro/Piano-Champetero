@@ -1105,10 +1105,56 @@ function playTomSampler(tomId, { force = false } = {}) {
 
 /** @param {HTMLElement | null | undefined} el */
 function flashHitElement(el) {
-  if (!el) return;
-  if (el._flashTimer) clearTimeout(el._flashTimer);
+  if (!el || modoEdicion) return;
+  if (el._flashTimer) {
+    clearTimeout(el._flashTimer);
+    el._flashTimer = undefined;
+  }
+
+  // Web Animations API: restarts cleanly at 0% on EVERY rapid tap, never sticks, zero reflow
+  if (typeof el.animate === 'function') {
+    const isReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    const scalePeak = isReduced ? 1.045 : 1.075;
+    const brightPeak = isDark ? 1.32 : 1.30;
+
+    el.classList.add('is-hitting');
+    if (el._hitAnim) el._hitAnim.cancel();
+    el._hitAnim = el.animate(
+      [
+        { transform: `scale(${scalePeak})`, filter: `brightness(${brightPeak}) saturate(1.16)`, offset: 0 },
+        { transform: `scale(${isReduced ? 1.02 : 1.035})`, filter: `brightness(${isDark ? 1.16 : 1.14}) saturate(1.08)`, offset: 0.45 },
+        { transform: 'scale(1)', filter: 'brightness(1) saturate(1)', offset: 1 },
+      ],
+      { duration: HIT_FLASH_MS, easing: 'ease-out' }
+    );
+
+    let flashEl = el._flashEl;
+    if (!flashEl) {
+      flashEl = document.createElement('span');
+      flashEl.className = 'hit-flash-overlay';
+      flashEl.setAttribute('aria-hidden', 'true');
+      el.appendChild(flashEl);
+      el._flashEl = flashEl;
+    }
+    if (el._burstAnim) el._burstAnim.cancel();
+    el._burstAnim = flashEl.animate(
+      [
+        { opacity: isDark ? 0.78 : 0.85, transform: 'scale(0.86)' },
+        { opacity: 0, transform: 'scale(1.18)' },
+      ],
+      { duration: HIT_FLASH_MS, easing: 'ease-out' }
+    );
+
+    el._flashTimer = setTimeout(() => {
+      el.classList.remove('is-hitting');
+      el._flashTimer = undefined;
+    }, HIT_FLASH_MS + 10);
+    return;
+  }
+
+  // Fallback for very old browsers
   el.classList.remove('active');
-  // Defer DOM/CSS — never force reflow before audio start(0)
   requestAnimationFrame(() => {
     el.classList.add('active');
     el._flashTimer = setTimeout(() => {

@@ -238,10 +238,13 @@
 }
 
 .home-pad.is-hit {
-  transform: scale(0.92);
-  border-color: var(--palette-white);
-  filter: brightness(1.18);
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+  z-index: 2;
+  transform: scale(1.06);
+  transition: transform 0.05s ease-out, filter 0.05s ease-out, box-shadow 0.05s ease-out;
+  filter: brightness(1.24) saturate(1.14);
+  box-shadow:
+    0 10px 26px rgba(0, 0, 0, 0.36),
+    0 0 28px color-mix(in srgb, var(--palette-yellow) 65%, transparent);
 }
 
 .home-pad__key {
