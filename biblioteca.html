@@ -241,26 +241,38 @@
       <p class="library-intro">
         Escucha y descarga gratis los <span id="library-total">2,956 sonidos</span> en WAV y MP3 organizados por pack:
         <strong>Casio SK-5</strong>, Yamaha DD14, DD07, DD55, DD65, timbales, voces, placas y efectos.
-        Usa las pestañas, toca play para escuchar y baja uno suelto o varios juntos en un ZIP sin contraseña.
+        Usa las categorías, toca play para escuchar y baja uno suelto o varios juntos en un ZIP sin contraseña.
       </p>
     </section>
 
     <section class="library-controls-card content-card library-wide" aria-labelledby="library-search-heading">
-      <h2 id="library-search-heading" class="library-search-heading">Buscar un sonido</h2>
-      <label class="visually-hidden" for="library-search">Buscar sonido por nombre o pack</label>
-      <input id="library-search" class="library-search" type="search"
-        placeholder="Buscar por nombre o pack… (ej. perro, DD14, timbal, SK5)"
-        autocomplete="off" aria-describedby="library-result-count">
-      <div id="library-tabs" class="library-tabs" role="tablist" aria-label="Categorías y packs de sonidos"></div>
-      <p id="library-result-count" class="library-result-count" role="status">Cargando sonidos…</p>
-      <div id="library-error" class="library-error" hidden>
-        <p>No se pudo cargar el catálogo de sonidos. Revisa tu conexión e inténtalo de nuevo.</p>
-        <button type="button" id="library-retry" class="library-btn library-btn--primary">
-          <i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Reintentar
-        </button>
+      <div class="library-layout">
+        <aside class="library-sidebar" aria-label="Categorías y packs de sonidos">
+          <button type="button" id="library-sidebar-toggle" class="library-sidebar-toggle" aria-expanded="false" aria-controls="library-tabs">
+            <span><i class="fa-solid fa-layer-group" aria-hidden="true"></i> Categoría: <strong id="library-active-label">Todos</strong></span>
+            <i class="fa-solid fa-chevron-down library-sidebar-chevron" aria-hidden="true"></i>
+          </button>
+          <p class="library-sidebar-heading" aria-hidden="true">Categorías</p>
+          <div id="library-tabs" class="library-tabs" role="tablist" aria-label="Categorías y packs de sonidos"></div>
+        </aside>
+
+        <div class="library-catalog">
+          <h2 id="library-search-heading" class="library-search-heading">Buscar un sonido</h2>
+          <label class="visually-hidden" for="library-search">Buscar sonido por nombre o pack</label>
+          <input id="library-search" class="library-search" type="search"
+            placeholder="Buscar por nombre o pack… (ej. perro, DD14, timbal, SK5)"
+            autocomplete="off" aria-describedby="library-result-count">
+          <p id="library-result-count" class="library-result-count" role="status">Cargando sonidos…</p>
+          <div id="library-error" class="library-error" hidden>
+            <p>No se pudo cargar el catálogo de sonidos. Revisa tu conexión e inténtalo de nuevo.</p>
+            <button type="button" id="library-retry" class="library-btn library-btn--primary">
+              <i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Reintentar
+            </button>
+          </div>
+          <div id="library-packs" class="library-packs" aria-label="Sonidos por pack"></div>
+          <p id="library-empty" class="library-empty" hidden>Sin resultados para tu búsqueda. Prueba con otra palabra.</p>
+        </div>
       </div>
-      <div id="library-packs" class="library-packs" aria-label="Sonidos por pack"></div>
-      <p id="library-empty" class="library-empty" hidden>Sin resultados para tu búsqueda. Prueba con otra palabra.</p>
     </section>
 
     <section class="library-seo-card content-card library-wide" aria-labelledby="library-seo-heading">

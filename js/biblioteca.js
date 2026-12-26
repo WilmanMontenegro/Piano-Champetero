@@ -458,6 +458,8 @@ function renderTabs(matchedByPack, totalAll) {
 
   tabsEl.innerHTML = '';
   tabsEl.appendChild(frag);
+  const activeLabel = document.getElementById('library-active-label');
+  if (activeLabel) activeLabel.textContent = state.activePack === ALL_PACKS ? 'Todos' : state.activePack;
 }
 
 function renderPacks() {
@@ -553,7 +555,7 @@ function renderPacks() {
     } else {
       countEl.textContent = rawQuery
         ? `${totalShown} ${totalShown === 1 ? 'sonido' : 'sonidos'} para “${rawQuery}”`
-        : `${totalShown.toLocaleString('es-419')} sonidos en ${visiblePacks} packs — elige una pestaña o abre un pack`;
+        : `${totalShown.toLocaleString('es-419')} sonidos en ${visiblePacks} packs — elige una categoría o abre un pack`;
     }
   }
 }
@@ -634,6 +636,14 @@ function initEvents() {
     }, 120);
   });
 
+  const sidebarToggle = document.getElementById('library-sidebar-toggle');
+  const sidebarEl = document.querySelector('.library-sidebar');
+  sidebarToggle?.addEventListener('click', () => {
+    const open = sidebarToggle.getAttribute('aria-expanded') !== 'true';
+    sidebarToggle.setAttribute('aria-expanded', String(open));
+    sidebarEl?.classList.toggle('is-open', open);
+  });
+
   const tabsEl = document.getElementById('library-tabs');
   tabsEl?.addEventListener('click', (e) => {
     const tab = e.target instanceof Element ? e.target.closest('.library-tab') : null;
@@ -641,6 +651,11 @@ function initEvents() {
     const nextPack = tab.dataset.pack || ALL_PACKS;
     if (nextPack === state.activePack) return;
     state.activePack = nextPack;
+    // En móvil, cerrar el desplegable al elegir una categoría
+    if (sidebarEl?.classList.contains('is-open')) {
+      sidebarEl.classList.remove('is-open');
+      sidebarToggle?.setAttribute('aria-expanded', 'false');
+    }
     renderPacks();
   });
 
