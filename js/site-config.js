@@ -101,21 +101,43 @@ export const CONTRIBUTORS = [
 export const TICKER_CONTRIBUTORS = CONTRIBUTORS;
 
 /**
+ * Dismissible update banner shown once below the header (index/virtual/biblioteca).
+ * Bump `id` to show a fresh announcement to returning users. Set `null` to hide.
+ */
+export const UPDATE_BANNER = {
+  id: '2026-12-25-sk5-library-mobile',
+  title: '¡Novedades!',
+  items: [
+    '<strong>Biblioteca de sonidos</strong> con descarga individual y en ZIP <a href="biblioteca.html">aquí</a>',
+    '<strong>+346 sonidos nuevos</strong> del Casio SK-5 (bancos de notas, voces, efectos y pistas)',
+    '<strong>Más rápido en móvil:</strong> toque instantáneo y audio arreglado en <strong>iPhone</strong> (incluso en silencio)',
+  ],
+};
+
+/**
  * Static ticker lines (HTML allowed for links).
  * @type {{ id: string, html: string }[]}
  */
 export const TICKER_STATIC_LINES = [
   {
-    id: 'mobile-iphone-update',
-    html: 'Mejoramos la vista móvil: pads más grandes, controles completos y exportar/importar kits por WhatsApp <a href="virtual.html">aquí</a>',
+    id: 'dec-2026-library-sk5',
+    html: '🎉 ¡Nuevo! <strong>Biblioteca de sonidos</strong> con descarga en ZIP + <strong>346 sonidos SK-5</strong> nuevos <a href="biblioteca.html">explorar</a>',
+  },
+  {
+    id: 'dec-2026-mobile-ios',
+    html: '⚡ Mejoramos la respuesta táctil en celular y el audio en <strong>iPhone</strong> (incluso en modo silencio)',
   },
 ];
 
-/** virtual.html uses the same copy without the “aquí” link on pads line */
+/** virtual.html uses the same copy with direct link to Biblioteca */
 export const TICKER_STATIC_LINES_VIRTUAL = [
   {
-    id: 'mobile-iphone-update',
-    html: 'Mejoramos la vista móvil: pads más grandes, controles completos y exportar/importar kits por WhatsApp',
+    id: 'dec-2026-library-sk5',
+    html: '🎉 ¡Nuevo! <strong>Biblioteca de sonidos</strong> con descarga en ZIP + <strong>346 sonidos SK-5</strong> nuevos <a href="biblioteca.html">explorar</a>',
+  },
+  {
+    id: 'dec-2026-mobile-ios',
+    html: '⚡ Mejoramos la respuesta táctil en celular y el audio en <strong>iPhone</strong> (incluso en modo silencio)',
   },
 ];
 

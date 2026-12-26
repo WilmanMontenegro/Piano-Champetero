@@ -361,3 +361,101 @@ footer p {
   justify-content: center;
   align-items: center;
 }
+
+/* ---------- Banner informativo de novedades (cerrable) ---------- */
+.update-banner {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: min(1120px, calc(100% - var(--layout-content-gutter)));
+  margin: 0.65rem auto 0;
+  padding: 0.65rem 0.9rem;
+  border: 2px solid transparent;
+  border-radius: var(--borde-radius-grande);
+  background:
+    linear-gradient(var(--color-card), var(--color-card)) padding-box,
+    var(--gradient-card-edge) border-box;
+  box-shadow: var(--sombra-card);
+  color: var(--color-text);
+  box-sizing: border-box;
+}
+
+.update-banner__body {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.85rem;
+  min-width: 0;
+}
+
+.update-banner__badge {
+  flex-shrink: 0;
+  padding: 0.2em 0.65em;
+  border-radius: 999px;
+  background: var(--gradient-btn-primary);
+  color: var(--btn-primary-fg);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  text-shadow: var(--btn-primary-shadow-text);
+}
+
+.update-banner__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--font-size-xs);
+  line-height: 1.45;
+  color: var(--color-text-muted);
+}
+
+.update-banner__list strong {
+  color: var(--color-text);
+}
+
+.update-banner__list a {
+  color: var(--color-principal);
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.update-banner__close {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.update-banner__close:hover {
+  background: var(--color-tint-yellow);
+  color: var(--color-text);
+}
+
+.update-banner__close:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+@media (max-width: 767px) {
+  .update-banner {
+    padding: 0.55rem 0.7rem;
+  }
+
+  .update-banner__list {
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+}

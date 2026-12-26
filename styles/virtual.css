@@ -2417,6 +2417,10 @@ ul.sampler-list::-webkit-scrollbar-thumb:hover {
   pointer-events: none;
 }
 
+.virtual-page.immersion-mode .update-banner {
+  display: none;
+}
+
 .virtual-page.immersion-mode footer {
   max-height: 0;
   padding-top: 0;

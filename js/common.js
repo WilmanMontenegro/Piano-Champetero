@@ -4,6 +4,7 @@ import {
   WHATSAPP_COMMUNITY_URL,
   WHATSAPP_COMMUNITY_LABEL,
   THEME_STORAGE_KEY,
+  UPDATE_BANNER,
 } from './site-config.js';
 import { WHATSAPP_GROUP_ICON_SVG, WHATSAPP_FAB_ICON_SVG } from './whatsapp-group-icon.js';
 
@@ -247,11 +248,54 @@ export function initWhatsAppFab() {
   document.body.appendChild(link);
 }
 
+/** Compact dismissible "Novedades" banner right below the header. */
+export function initUpdateBanner() {
+  if (!UPDATE_BANNER || !UPDATE_BANNER.items?.length) return;
+  const pageFile = window.location.pathname.split('/').pop() || 'index.html';
+  if (!['index.html', 'virtual.html', 'biblioteca.html'].includes(pageFile)) return;
+  if (document.getElementById('update-banner')) return;
+
+  const storageKey = `pianoChampeteroUpdateBanner_${UPDATE_BANNER.id}`;
+  try {
+    if (localStorage.getItem(storageKey) === '1') return;
+  } catch { /* ignore */ }
+
+  const header = document.querySelector('header');
+  if (!header || !header.parentNode) return;
+
+  const banner = document.createElement('aside');
+  banner.id = 'update-banner';
+  banner.className = 'update-banner';
+  banner.setAttribute('aria-label', 'Novedades de la página');
+
+  const itemsHtml = UPDATE_BANNER.items
+    .map((html) => `<li>${html}</li>`)
+    .join('');
+
+  banner.innerHTML = `
+    <div class="update-banner__body">
+      <span class="update-banner__badge">${UPDATE_BANNER.title}</span>
+      <ul class="update-banner__list">${itemsHtml}</ul>
+    </div>
+    <button type="button" class="update-banner__close" aria-label="Cerrar novedades">
+      <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+    </button>
+  `;
+
+  banner.querySelector('.update-banner__close')?.addEventListener('click', () => {
+    try { localStorage.setItem(storageKey, '1'); } catch { /* ignore */ }
+    banner.remove();
+  });
+
+  header.insertAdjacentElement('afterend', banner);
+}
+
 /** Header + nav + cinta — llamar al inicio de cada página */
 export async function initSiteChrome() {
   await Promise.all([loadHeader(), loadContributorTicker()]);
   initHamburgerMenu();
   initWhatsAppFab();
+  initUpdateBanner();
   initTheme();
 }
 
