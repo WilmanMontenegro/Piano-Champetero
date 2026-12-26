@@ -207,12 +207,12 @@
     <!-- Hero: propuesta directa + mini pad REAL tocable -->
     <section class="home-hero" aria-labelledby="hero-heading">
       <div class="home-hero__copy">
-        <h2 id="hero-heading" class="home-hero__title">Toca champeta desde el navegador</h2>
+        <h2 id="hero-heading" class="home-hero__title">Toca champeta. Suena duro.</h2>
         <p class="home-hero__lead">
-          Batería virtual y sampler gratis con <strong>2,956 sonidos reales</strong>, respuesta táctil instantánea y una comunidad activa en WhatsApp. Sin instalar nada ni crear cuenta.
+          Batería virtual y sampler gratis con <strong>2,956 sonidos reales</strong>, respuesta táctil inmediata y comunidad activa en WhatsApp.
         </p>
         <div class="home-hero__actions">
-          <a href="virtual.html" class="cta-button home-hero__primary">
+          <a href="virtual.html" class="home-hero__primary">
             <i class="fa-solid fa-drum" aria-hidden="true"></i> Tocar la batería
           </a>
           <a href="biblioteca.html" class="home-hero__secondary">
@@ -220,32 +220,42 @@
           </a>
         </div>
         <p class="home-hero__note">
-          Gratis · Funciona en PC y celular · También funciona en iPhone en modo silencio
+          Sin instalar nada · PC y celular · Funciona en iPhone en modo silencio
         </p>
       </div>
 
-      <div class="home-demo" aria-label="Prueba rápida con 4 sonidos reales">
-        <div class="home-demo__grid">
-          <button type="button" class="home-pad" data-sample="SKTAC.WAV" data-code="KeyQ">
-            <span class="home-pad__key">Q</span>
-            <span class="home-pad__label">Golpe SK5</span>
-          </button>
-          <button type="button" class="home-pad" data-sample="Pitico.wav" data-code="KeyW">
-            <span class="home-pad__key">W</span>
-            <span class="home-pad__label">Pitico</span>
-          </button>
-          <button type="button" class="home-pad" data-sample="Lazer.wav" data-code="KeyA">
-            <span class="home-pad__key">A</span>
-            <span class="home-pad__label">Láser</span>
-          </button>
-          <button type="button" class="home-pad" data-sample="perro bajo.WAV" data-code="KeyS">
-            <span class="home-pad__key">S</span>
-            <span class="home-pad__label">Perro SK5</span>
-          </button>
+      <div class="home-demo" aria-label="Mini sampler interactivo con 4 sonidos reales">
+        <div class="home-demo__chassis">
+          <div class="home-demo__bar">
+            <span class="home-demo__model">SK-5 DEMO</span>
+            <span class="home-demo__dots" aria-hidden="true">
+              <span class="is-green"></span>
+              <span class="is-yellow"></span>
+              <span class="is-red"></span>
+            </span>
+          </div>
+          <div class="home-demo__grid">
+            <button type="button" class="home-pad home-pad--green" data-sample="SKTAC.WAV" data-code="KeyQ">
+              <span class="home-pad__key">Q</span>
+              <span class="home-pad__label">Golpe SK5</span>
+            </button>
+            <button type="button" class="home-pad home-pad--yellow" data-sample="Pitico.wav" data-code="KeyW">
+              <span class="home-pad__key">W</span>
+              <span class="home-pad__label">Pitico</span>
+            </button>
+            <button type="button" class="home-pad home-pad--red" data-sample="Lazer.wav" data-code="KeyA">
+              <span class="home-pad__key">A</span>
+              <span class="home-pad__label">Láser</span>
+            </button>
+            <button type="button" class="home-pad home-pad--orange" data-sample="perro bajo.WAV" data-code="KeyS">
+              <span class="home-pad__key">S</span>
+              <span class="home-pad__label">Perro SK5</span>
+            </button>
+          </div>
+          <p class="home-demo__hint">
+            Toca un pad o pulsa <strong>Q · W · A · S</strong>
+          </p>
         </div>
-        <p class="home-demo__hint">
-          Toca un cuadro o pulsa <strong>Q, W, A, S</strong> — sonidos reales del catálogo.
-        </p>
       </div>
     </section>
 

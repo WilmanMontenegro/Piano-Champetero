@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bateria-champeta-v344';
+const CACHE_NAME = 'bateria-champeta-v345';
 
 /**
  * Precache only real files (GitHub Pages returns 404 for bare directories).
