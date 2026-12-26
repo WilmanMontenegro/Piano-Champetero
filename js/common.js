@@ -196,6 +196,7 @@ export async function loadHeader() {
         <ul class="nav-menu" id="nav-menu">
           <li><a href="index.html" id="nav-home">Inicio</a></li>
           <li><a href="virtual.html" id="nav-virtual">Batería Champetera</a></li>
+          <li><a href="biblioteca.html" id="nav-library">Biblioteca de sonidos</a></li>
           <li><a href="sobre-nosotros.html" id="nav-about">Sobre nosotros</a></li>
           <li><a href="politicas-privacidad.html" id="nav-privacy">Políticas de privacidad</a></li>
           <li><a href="contactanos.html" id="nav-contact">Contáctanos</a></li>
@@ -253,3 +254,60 @@ export async function initSiteChrome() {
   initWhatsAppFab();
   initTheme();
 }
+
+// ===== Barra de carga =====
+// El CSS crítico vive inline en cada HTML para pintar antes de cualquier request.
+// Aquí solo se mueve el progreso y se retira cuando el chrome está listo.
+//
+// Regla anti-parpadeo: si la página carga en menos de FLASH_GUARD_MS, la barra
+// nunca llega a verse. Un flash de 80ms se percibe como fallo, no como carga.
+
+let loaderDone = false;
+const FLASH_GUARD_MS = 220;
+
+/** @param {number} pct 0..100 */
+export function setLoaderProgress(pct) {
+  const bar = document.getElementById('page-loader-bar');
+  const label = document.getElementById('page-loader-pct');
+  const value = Math.max(0, Math.min(100, Math.round(pct)));
+  if (bar) bar.style.width = `${value}%`;
+  if (label) label.textContent = `${value}%`;
+}
+
+function removeLoader() {
+  const loader = document.getElementById('page-loader');
+  if (!loader) return;
+  loader.classList.add('is-done');
+  window.setTimeout(() => loader.remove(), 400);
+}
+
+export function hidePageLoader() {
+  if (loaderDone) return;
+  loaderDone = true;
+  setLoaderProgress(100);
+  // Si cargó antes de FLASH_GUARD_MS nunca se vio: se retira sin transición.
+  removeLoader();
+}
+
+/** Retira el loader aunque el chrome falle (nunca dejar la página tapada). */
+export function releasePageLoader() {
+  if (document.readyState === 'complete') {
+    hidePageLoader();
+    return;
+  }
+  window.addEventListener('load', hidePageLoader, { once: true });
+  // Red de seguridad: si `load` no dispara (imagen colgada), soltar a los 4s.
+  window.setTimeout(hidePageLoader, 4000);
+}
+
+// El CSS la mantiene tapada hasta que confirmamos que la carga es lenta.
+(function armLoaderGuard() {
+  if (typeof document === 'undefined') return;
+  const loader = document.getElementById('page-loader');
+  if (!loader) return;
+  loader.style.opacity = '0';
+  window.setTimeout(() => {
+    if (loaderDone) return;
+    loader.style.opacity = '';
+  }, FLASH_GUARD_MS);
+})();

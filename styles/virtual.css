@@ -1012,12 +1012,42 @@ main {
 
 ul.sampler-list {
   list-style: none;
-  padding: 0;
+  padding: 0.15rem;
   margin: 0;
-  max-height: min(52vh, 340px);
+  max-height: min(56vh, 380px);
   overflow-y: auto;
   overflow-x: hidden;
   text-align: left;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--color-principal) 55%, transparent) transparent;
+  overscroll-behavior: contain;
+}
+
+ul.sampler-list::-webkit-scrollbar {
+  width: 8px;
+}
+
+ul.sampler-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+ul.sampler-list::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--color-principal) 45%, transparent);
+  border-radius: 999px;
+}
+
+ul.sampler-list::-webkit-scrollbar-thumb:hover {
+  background: var(--color-principal);
+}
+
+/* Separador tenue: la lista larga se lee como una sola columna */
+.sampler-item + .sampler-item {
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-gris-medio) 55%, transparent);
+}
+
+.sampler-item.selected + .sampler-item,
+.sampler-item:hover + .sampler-item {
+  box-shadow: none;
 }
 
 .sampler-browser {
@@ -1030,113 +1060,62 @@ ul.sampler-list {
 .sampler-search {
   width: 100%;
   box-sizing: border-box;
-  padding: 0.45em 0.65em;
+  padding: 0.5em 0.7em;
   border: 2px solid var(--color-gris-medio);
   border-radius: var(--borde-radius);
+  font-family: inherit;
   font-size: var(--font-size-sm);
   color: var(--color-marron);
+  background: var(--color-card);
+  transition: border-color 0.12s ease;
+}
+
+.sampler-search::placeholder {
+  color: var(--color-gris-oscuro);
 }
 
 .sampler-search:focus {
-  outline: none;
+  outline: 2px solid var(--color-principal);
+  outline-offset: 1px;
   border-color: var(--color-principal);
 }
 
-.sampler-nav-row {
+.sampler-item {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  min-height: 1.75rem;
+  gap: 0.55rem;
+  padding: 0.5em 0.8em;
+  border-radius: var(--borde-radius);
+  cursor: pointer;
+  font-size: var(--font-size-sm);
+  color: var(--color-marron);
+  transition: background 0.12s ease;
 }
 
-.sampler-back-btn {
+.sampler-item-main {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Marcador de "ya asignado": teclas reales, el idioma del propio producto */
+.sampler-item-used {
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
-  gap: 0.3em;
-  padding: 0.3em 0.65em;
-  border: 2px solid var(--color-principal);
-  border-radius: var(--borde-radius);
-  background: var(--color-tint-green);
-  color: var(--color-marron);
-  font-family: inherit;
-  font-size: 0.78rem;
+  gap: 0.22em;
+}
+
+.sampler-item-key {
+  min-width: 1.4em;
+  padding: 0.08em 0.3em;
+  border: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+  border-radius: 4px;
+  font-size: 0.7rem;
   font-weight: 700;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.sampler-back-btn:hover {
-  background: var(--color-principal);
-  color: var(--color-blanco);
-}
-
-.sampler-back-btn[hidden] {
-  display: none !important;
-}
-
-.sampler-breadcrumb {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.2rem 0.35rem;
-  font-size: 0.78rem;
-  color: var(--color-gris-oscuro);
-  min-height: 1.25rem;
-}
-
-.sampler-crumb {
-  background: none;
-  border: none;
-  padding: 0;
-  font: inherit;
-  color: var(--color-principal);
-  font-weight: 700;
-  cursor: pointer;
-  text-decoration: underline;
-}
-
-.sampler-crumb--static {
-  text-decoration: none;
-  color: var(--color-marron);
-  font-weight: 600;
-}
-
-.sampler-crumb-sep {
-  opacity: 0.55;
-}
-
-.sampler-folder {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.45em 0.85em;
-  border-radius: var(--borde-radius);
-  cursor: pointer;
-  font-size: var(--font-size-sm);
-  color: var(--color-marron);
-  font-weight: 700;
-  transition: background 0.15s, color 0.15s;
-}
-
-.sampler-folder:hover,
-.sampler-folder:focus-visible {
-  background: var(--color-tint-green);
-}
-
-.sampler-folder-icon {
-  flex-shrink: 0;
-}
-
-.sampler-item {
-  padding: 0.45em 0.85em;
-  border-radius: var(--borde-radius);
-  cursor: pointer;
-  font-size: var(--font-size-sm);
-  color: var(--color-marron);
-  transition: background 0.15s, color 0.15s;
+  line-height: 1.35;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
 }
 
 .sampler-item-name {
@@ -1156,6 +1135,41 @@ ul.sampler-list {
   white-space: nowrap;
 }
 
+/* Hover: apenas se ilumina, para no confundirse con el seleccionado */
+.sampler-item:hover {
+  background: var(--color-tint-green);
+}
+
+.sampler-item:hover .sampler-item-key {
+  opacity: 1;
+}
+
+/* Seleccionado: relleno sólido + check. Nunca igual al hover. */
+.sampler-item.selected {
+  background: var(--color-principal);
+  color: var(--color-blanco);
+  font-weight: 700;
+}
+
+.sampler-item.selected .sampler-item-name {
+  font-weight: 700;
+}
+
+.sampler-item.selected .sampler-item-key {
+  color: var(--color-blanco);
+  border-color: color-mix(in srgb, var(--color-blanco) 60%, transparent);
+  opacity: 1;
+}
+
+.sampler-item.selected::before {
+  content: '\f00c';
+  font-family: 'Font Awesome 6 Free';
+  font-weight: 900;
+  font-size: 0.72rem;
+  flex-shrink: 0;
+  order: -1;
+}
+
 .sampler-empty {
   padding: 0.75em;
   text-align: center;
@@ -1163,16 +1177,16 @@ ul.sampler-list {
   font-size: var(--font-size-sm);
 }
 
-.sampler-item.selected,
-.sampler-item:hover {
-  background: var(--color-principal);
-  color: var(--color-blanco);
+/* Aviso de duplicado (mismo audio, otro nombre) */
+.sampler-duplicate-note {
+  margin: 0.3rem 0 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-text);
 }
 
-.sampler-item.selected .sampler-item-folder,
-.sampler-item:hover .sampler-item-folder {
-  color: var(--color-blanco);
-  opacity: 0.9;
+.sampler-duplicate-note[hidden] {
+  display: none;
 }
 
 .modal-edit .modal-content:has(.sampler-browser) {
@@ -1523,7 +1537,7 @@ ul.sampler-list {
 /* Botón Editar — color de marca (verde) */
 .controls-bar #edit-btn {
   background: var(--color-principal);
-  border-color: var(--color-principal);
+  border-color: transparent;
   color: var(--color-blanco);
 }
 
@@ -1707,19 +1721,18 @@ ul.sampler-list {
 .ctrl-btn {
   background: var(--chrome-btn-bg);
   color: var(--chrome-btn-fg);
-  border: 2px solid var(--chrome-btn-border);
+  border: 1px solid var(--chrome-btn-border);
   border-radius: 8px;
   font-family: inherit;
   font-weight: bold;
   font-size: 0.8rem;
   padding: 0.4em 0.8em;
   cursor: pointer;
-  transition: background 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s;
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
   white-space: nowrap;
   display: flex;
   align-items: center;
   gap: 0.3em;
-  box-shadow: var(--chrome-btn-shadow);
 }
 
 .ctrl-btn.reset-btn {
@@ -1742,27 +1755,18 @@ ul.sampler-list {
   color: var(--color-blanco);
 }
 
-/* Modo edición: mismo tamaño; contorno + color */
+/* Modo edición: solo cambia el color, sin borde ni anillo */
 #edit-btn.edit-mode-active {
   background: var(--color-principal);
-  border-color: var(--color-amarillo);
+  border-color: transparent;
   color: var(--color-blanco);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-brand-yellow) 55%, transparent), 0 2px 8px color-mix(in srgb, var(--color-brand-green) 35%, transparent);
-  animation: edit-done-pulse 2s ease-in-out infinite;
+  box-shadow: none;
+  animation: none;
 }
 
 #edit-btn.edit-mode-active:hover {
   background: var(--color-principal-hover);
-  border-color: var(--color-amarillo);
-}
-
-@keyframes edit-done-pulse {
-  0%, 100% {
-    box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-brand-yellow) 45%, transparent), 0 2px 6px color-mix(in srgb, var(--color-brand-green) 28%, transparent);
-  }
-  50% {
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-brand-yellow) 65%, transparent), 0 2px 10px color-mix(in srgb, var(--color-brand-green) 40%, transparent);
-  }
+  border-color: transparent;
 }
 
 /* Icon colors → tokens.css (--icon-*). Static; no decorative motion. */
@@ -1842,24 +1846,6 @@ ul.sampler-list {
   margin-right: 2px;
 }
 
-.ctrl-btn {
-  background: var(--chrome-btn-bg);
-  color: var(--chrome-btn-fg);
-  border: 2px solid var(--chrome-btn-border);
-  border-radius: 8px;
-  font-family: inherit;
-  font-weight: bold;
-  font-size: 0.8rem;
-  padding: 0.4em 0.8em;
-  cursor: pointer;
-  transition: background 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s;
-  white-space: nowrap;
-  display: flex;
-  align-items: center;
-  gap: 0.3em;
-  box-shadow: var(--chrome-btn-shadow);
-}
-
 .ctrl-btn.reset-btn {
   color: var(--chrome-btn-fg);
 }
@@ -1880,27 +1866,18 @@ ul.sampler-list {
   color: var(--color-blanco);
 }
 
-/* Modo edición: mismo tamaño; contorno + color */
+/* Modo edición: solo cambia el color, sin borde ni anillo */
 #edit-btn.edit-mode-active {
   background: var(--color-principal);
-  border-color: var(--color-amarillo);
+  border-color: transparent;
   color: var(--color-blanco);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-brand-yellow) 55%, transparent), 0 2px 8px color-mix(in srgb, var(--color-brand-green) 35%, transparent);
-  animation: edit-done-pulse 2s ease-in-out infinite;
+  box-shadow: none;
+  animation: none;
 }
 
 #edit-btn.edit-mode-active:hover {
   background: var(--color-principal-hover);
-  border-color: var(--color-amarillo);
-}
-
-@keyframes edit-done-pulse {
-  0%, 100% {
-    box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-brand-yellow) 45%, transparent), 0 2px 6px color-mix(in srgb, var(--color-brand-green) 28%, transparent);
-  }
-  50% {
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-brand-yellow) 65%, transparent), 0 2px 10px color-mix(in srgb, var(--color-brand-green) 40%, transparent);
-  }
+  border-color: transparent;
 }
 
 .edit-mode-hint {

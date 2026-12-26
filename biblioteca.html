@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="es-419">
+
+<head>
+  <script>
+    try {
+      var t = localStorage.getItem('pianoChampeteroTheme');
+      if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
+    } catch (e) {}
+  </script>
+
+  <!-- Google tag (gtag.js) — medición GA4; conservar una sola vez por página -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-YJZ8CP6J3L"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-YJZ8CP6J3L');
+  </script>
+
+  <!-- PropellerAds -->
+  <script src="https://fpyf8.com/88/tag.min.js" data-zone="187386" async data-cfasync="false"></script>
+
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Biblioteca de sonidos | Batería Champetera Virtual</title>
+
+  <!-- Descripción para buscadores -->
+  <meta name="description"
+    content="Escucha y descarga gratis los sonidos de la batería champetera por pack: DD14, SK5, timbales, voces y más. Descarga uno suelto o varios juntos en ZIP." />
+  <meta name="author" content="Wilman Montenegro y equipo Batería Virtual Champetera">
+
+  <!-- Favicon -->
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+
+  <!-- PWA Manifest -->
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#00A859">
+
+  <!-- CSS crítico: pinta el loader antes de cualquier request externo -->
+  <style>
+    .page-loader {
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(circle at 30% 25%, rgba(255, 224, 102, 0.55) 0%, transparent 55%),
+        radial-gradient(circle at 72% 78%, rgba(255, 107, 107, 0.35) 0%, transparent 55%),
+        linear-gradient(135deg, #FFE066 0%, #FF9A56 30%, #FF6B6B 55%, #FFB7C5 80%, #FFF5E6 100%);
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+    .page-loader.is-done {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .page-loader__inner {
+      width: min(240px, 58vw);
+      text-align: center;
+    }
+    .page-loader__label {
+      display: block;
+      margin-bottom: 0.75rem;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #333333;
+    }
+    .page-loader__track {
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(51, 51, 51, 0.16);
+      overflow: hidden;
+    }
+    .page-loader__bar {
+      height: 100%;
+      width: 0;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #00A859 0%, #FFCC00 52%, #ED1C24 100%);
+      transition: width 0.28s ease;
+    }
+    .page-loader__pct {
+      display: block;
+      margin-top: 0.55rem;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: rgba(51, 51, 51, 0.72);
+      font-variant-numeric: tabular-nums;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .page-loader,
+      .page-loader__bar {
+        transition: none;
+      }
+    }
+  </style>
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="styles/reset.css">
+    <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/components/nav.css">
+  <link rel="stylesheet" href="styles/components/ticker.css">
+  <link rel="stylesheet" href="styles/components/whatsapp-fab.css">
+  <link rel="stylesheet" href="styles/components/page-loader.css">
+  <link rel="stylesheet" href="styles/responsive.css">
+<link rel="stylesheet" href="styles/common.css">
+  <link rel="stylesheet" href="styles/biblioteca.css">
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Permanent+Marker&display=swap" rel="stylesheet">
+
+  <!-- Canonical -->
+  <link rel="canonical" href="https://bateriachampetera.com/biblioteca.html">
+
+  <!-- Meta robots explícito: permitir indexación y seguimiento -->
+  <meta name="robots" content="index, follow">
+  <meta name="googlebot" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+
+  <!-- Open Graph para redes sociales -->
+  <meta property="og:title" content="Biblioteca de sonidos | Batería Champetera Virtual">
+  <meta property="og:description"
+    content="Escucha y descarga gratis los sonidos champeteros por pack: DD14, SK5, timbales, voces y más. Uno suelto o varios en ZIP.">
+  <meta property="og:image" content="https://bateriachampetera.com/images/social.webp">
+  <meta property="og:url" content="https://bateriachampetera.com/biblioteca.html">
+  <meta property="og:type" content="website">
+
+  <!-- Structured Data: Breadcrumbs -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem","position": 1,"name": "Inicio","item": "https://bateriachampetera.com/"},
+      {"@type": "ListItem","position": 2,"name": "Biblioteca de sonidos","item": "https://bateriachampetera.com/biblioteca.html"}
+    ]
+  }
+  </script>
+</head>
+
+<body>
+  <!-- Barra de carga: se oculta cuando el chrome y los estilos están listos -->
+  <div class="page-loader" id="page-loader" role="status" aria-live="polite" aria-label="Cargando">
+    <div class="page-loader__inner">
+      <span class="page-loader__label">Cargando</span>
+      <div class="page-loader__track">
+        <div class="page-loader__bar" id="page-loader-bar"></div>
+      </div>
+      <span class="page-loader__pct" id="page-loader-pct">0%</span>
+    </div>
+  </div>
+
+  <!-- Cinta: mensajes en js/site-config.js -->
+  <div class="contributor-ticker" id="contributor-ticker" aria-live="polite"></div>
+
+  <header>
+    <div id="header-container"></div>
+  </header>
+
+  <main>
+    <section class="library-intro-card content-card" aria-labelledby="library-heading">
+      <h2 id="library-heading">Biblioteca de sonidos</h2>
+      <p class="library-intro">
+        Escucha y descarga los <span id="library-total">sonidos</span> de la champeta por pack:
+        baterías DD14, DD07, SK5, timbales, voces y más. Toca el botón de play para escuchar,
+        marca la casilla para elegir varios y baja todo junto en un solo ZIP.
+      </p>
+    </section>
+
+    <section class="library-controls-card content-card library-wide" aria-labelledby="library-search-heading">
+      <h3 id="library-search-heading" class="library-search-heading">Buscar un sonido</h3>
+      <label class="visually-hidden" for="library-search">Buscar sonido por nombre o pack</label>
+      <input id="library-search" class="library-search" type="search"
+        placeholder="Buscar por nombre o pack… (ej. perro, DD14, timbal)"
+        autocomplete="off" aria-describedby="library-result-count">
+      <p id="library-result-count" class="library-result-count" role="status">Cargando sonidos…</p>
+      <div id="library-error" class="library-error" hidden>
+        <p>No se pudo cargar el catálogo de sonidos. Revisa tu conexión e inténtalo de nuevo.</p>
+        <button type="button" id="library-retry" class="library-btn library-btn--primary">
+          <i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Reintentar
+        </button>
+      </div>
+      <div id="library-packs" class="library-packs" aria-label="Sonidos por pack"></div>
+      <p id="library-empty" class="library-empty" hidden>Sin resultados para tu búsqueda. Prueba con otra palabra.</p>
+    </section>
+  </main>
+
+  <div id="library-selection-bar" class="library-selection-bar" hidden>
+    <span id="library-selection-count" class="library-selection-count">0 seleccionados</span>
+    <button type="button" id="library-download-zip" class="library-btn library-btn--primary">
+      <i class="fa-solid fa-file-zipper" aria-hidden="true"></i> <span>Descargar seleccionados</span>
+    </button>
+    <button type="button" id="library-clear-selection" class="library-btn">
+      <i class="fa-solid fa-xmark" aria-hidden="true"></i> Limpiar
+    </button>
+    <p id="library-status" class="library-status" role="status" aria-live="polite"></p>
+  </div>
+
+  <!-- Modal previo a descarga (invita a unirse a la comunidad de WhatsApp) -->
+  <div id="library-wa-modal" class="library-wa-modal" role="dialog" aria-modal="true" aria-labelledby="library-wa-title" hidden>
+    <div class="library-wa-card">
+      <button type="button" id="library-wa-close" class="library-wa-close" aria-label="Cerrar">
+        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+      </button>
+      <div class="library-wa-badge" aria-hidden="true">
+        <i class="fa-brands fa-whatsapp"></i>
+      </div>
+      <h3 id="library-wa-title" class="library-wa-title">¡Únete al grupo para descargar!</h3>
+      <p class="library-wa-copy">
+        Los samplers son gratis para la comunidad champetera. Únete al grupo de WhatsApp para desbloquear todas las descargas y compartir tus ritmos 🥁
+      </p>
+      <a id="library-wa-join" class="library-btn library-wa-join" href="#" target="_blank" rel="noopener noreferrer">
+        <i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Unirme al grupo de WhatsApp
+      </a>
+      <button type="button" id="library-wa-already" class="library-wa-already">
+        Ya estoy en el grupo, descargar ahora
+      </button>
+    </div>
+  </div>
+
+  <footer>
+    <p id="footer-year">© Batería Champetera Virtual <span id="year-footer"></span>. Todos los derechos reservados. v.2.0</p>
+  </footer>
+
+  <script type="module" src="js/biblioteca.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js')
+          .then(reg => console.log('Service Worker registered'))
+          .catch(err => console.log('Service Worker registration failed:', err));
+      });
+    }
+  </script>
+</body>
+</html>

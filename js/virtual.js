@@ -1,6 +1,6 @@
 // js/virtual.js — batería virtual.html
 // Hit path: buffer en RAM → start(0) sync; flash/DOM después; volumen en masterGain
-import { initSiteChrome, setYearFooter, resumeOnUserGesture } from './common.js';
+import { initSiteChrome, setYearFooter, resumeOnUserGesture, setLoaderProgress, releasePageLoader } from './common.js';
 import {
   AUDIO_UI,
   NAV_MOBILE_MAX_PX,
@@ -16,7 +16,8 @@ function setMasterVolume(value) {
   if (gain) gain.gain.value = Math.min(1, Math.max(0, value));
 }
 import { initAudioVisualizer, pulseAudioVisualizer } from './audio-visualizer.js';
-import { resolveSamplerPath, samplerUrl, samplerBasename } from './sampler-path.js';
+import { resolveSamplerPath, resolveSamplerRedirect, samplerUrl, samplerBasename } from './sampler-path.js';
+import { SAMPLER_REDIRECTS } from './sampler-redirects.js';
 import { mountSamplerBrowser, loadSamplerCatalog } from './sampler-browser.js';
 import { isNoteRepeatEnabled, setNoteRepeatEnabled, startNoteRepeat, stopNoteRepeat, stopAllNoteRepeat, noteRepeatIntervalMs, setNoteRepeatIntervalMs, noteRepeatSliderToMs, noteRepeatMsToSlider, noteRepeatRateLabel } from './note-repeat.js';
 import { stopSamplerPreview, previewSamplerPath } from './sampler-preview.js';
@@ -146,36 +147,36 @@ function initPlayGlide() {
 }
 
 const tomSamplersDefaults = {
-  'tom-1': 'FABIAN LOOP EFECT/D (2).wav',
-  'tom-2': 'piano creciente/F4.wav',
-  'tom-3': 'SK5/Pitico.wav',
-  'tom-4': 'SK5/SKTAC.WAV',
-  'tom-5': 'piano creciente/Y.wav',
-  'tom-6': 'SK5/Lazer.wav',
-  'tom-7': 'SK5/perro bajo.WAV',
-  'tom-8': 'SK5/SK2.WAV',
-  'tom-9': 'FREDDY X LS Samples/Smar 1.wav'
+  'tom-1': 'D (2).wav',
+  'tom-2': 'F4.wav',
+  'tom-3': 'Pitico.wav',
+  'tom-4': 'SKTAC.WAV',
+  'tom-5': 'Y.wav',
+  'tom-6': 'Lazer.wav',
+  'tom-7': 'perro bajo.WAV',
+  'tom-8': 'SK2.WAV',
+  'tom-9': 'Smar 1.wav'
 };
 
 /** Site-original samples (not in gallery folders); synced from Originales web/. */
 const samplerList = [
-  'Originales web/COMO DD14.wav', 'Originales web/ctm6.wav', 'Originales web/DEEJAY.mp3', 'Originales web/EFECTO SANTOYA-TRA.wav',
-  'Originales web/EXELENT.wav', 'Originales web/FOUR-1.wav', 'Originales web/piii Samples.wav', 'Originales web/Yeut01 Sk.wav',
-  'Originales web/11-BALETA (1).wav', 'Originales web/142.wav', 'Originales web/159.wav', 'Originales web/16.wav',
-  'Originales web/17.wav', 'Originales web/18.wav', 'Originales web/20.wav', 'Originales web/20_2.wav',
-  'Originales web/217.wav', 'Originales web/555.wav', 'Originales web/63_SNARE.wav', 'Originales web/BAJO CHAMPETA.wav',
-  'Originales web/Bateria 4.wav', 'Originales web/Bateria 8.wav', 'Originales web/C_Kick.wav', 'Originales web/canario.wav',
-  'Originales web/CAS.wav', 'Originales web/CM perreo 4x4 (11).wav', 'Originales web/CM perreo 4x4 (12).wav', 'Originales web/DD50 SANRE.wav',
-  'Originales web/DD50 SNARE5.wav', 'Originales web/EEEE.wav', 'Originales web/Effect 16.wav', 'Originales web/Effect 2.wav',
-  'Originales web/Effect 9.wav', 'Originales web/GAVIOTA dd14.wav', 'Originales web/HEY VACANO.wav', 'Originales web/laser profeta 2.wav',
-  'Originales web/OU3.wav', 'Originales web/pimpollo CENCERRO.wav', 'Originales web/PITICO CARNAVAL.wav', 'Originales web/PITICO CARNAVAL2.wav',
-  'Originales web/PITICO CARNAVAL3.wav', 'Originales web/PITO3-D.wav', 'Originales web/PITO4-.wav', 'Originales web/Platillo.wav',
-  'Originales web/Ponte Ready.wav', 'Originales web/PS 555 ORIGINAL.wav', 'Originales web/Rudeboy_AyAy.wav', 'Originales web/Sampler Yeah.mp3',
-  'Originales web/sk5 -dog 1.wav', 'Originales web/sk5 -dog 17.wav', 'Originales web/SN DD14.wav', 'Originales web/snare (100).wav',
-  'Originales web/SNARE 7.wav', 'Originales web/SNARE8.wav', 'Originales web/T10  Samples.wav', 'Originales web/T9  Samples.wav',
-  'Originales web/TAMOS fUECTE COMO RAMBO .wav', 'Originales web/TE LO REPITO.mp3', 'Originales web/Todo el mundo espelucao.wav', 'Originales web/Treyban1.wav',
-  'Originales web/TUS.wav', 'Originales web/VACILE RAPIDO (3).wav', 'Originales web/Vesatile_Sound_Phrase_PL.wav', 'Originales web/VIIP.wav',
-  'Originales web/Wuaaa.wav'
+  'COMO DD14.wav', 'ctm6.wav', 'DEEJAY.mp3', 'EFECTO SANTOYA-TRA.wav',
+  'EXELENT.wav', 'FOUR-1.wav', 'piii Samples.wav', 'SK5 PERRO1.wav',
+  '11-BALETA (1).wav', '142.wav', '1 TIMBAL2.wav', '16.wav',
+  '17.wav', '18.wav', '20.wav', '20_2.wav',
+  '2 REDO D.wav', '555.wav', '63_SNARE.wav', 'BAJO CHAMPETA.wav',
+  'Bateria 4.wav', 'Bateria 8.wav', 'C_Kick.wav', '04CANARIO.wav',
+  'CAS.wav', 'CM perreo 4x4 (11).wav', 'CM perreo 4x4 (12).wav', 'DD50 SANRE.wav',
+  'DD50 SNARE5.wav', 'EEEE.wav', 'Effect 16.wav', 'Effect 2.wav',
+  'Effect 9.wav', 'GAVIOTA dd14.wav', 'HEY VACANO.wav', 'laser profeta 2.wav',
+  '07OOUU.wav', 'pimpollo CENCERRO.wav', 'PITICO CARNAVAL.wav', 'PITICO CARNAVAL2.wav',
+  'PITICO CARNAVAL3.wav', 'PITO3-D.wav', 'PITO4-.wav', 'Platillo.wav',
+  'Ponte Ready.wav', 'PS 555 ORIGINAL.wav', 'Rudeboy_AyAy.wav', 'Sampler Yeah.mp3',
+  'sk5 -dog 1.wav', 'sk5 -dog 17.wav', 'SN DD14.wav', 'snare (100).wav',
+  'SNARE 7.wav', 'SNARE8.wav', 'T10  Samples.wav', 'T9  Samples.wav',
+  'TAMOS fUECTE COMO RAMBO .wav', 'TE LO REPITO.mp3', 'Todo el mundo espelucao.wav', 'Treyban1.wav',
+  'TUS.wav', 'VACILE RAPIDO (3).wav', 'Vesatile_Sound_Phrase_PL.wav', 'VIIP.wav',
+  'Wuaaa.wav'
 ];
 
 const tomAudioMap = (function init() {
@@ -321,6 +322,9 @@ function loadPadsViewSounds(gridType) {
     return out;
   }
   sounds = sounds.slice(0, config.total);
+  // Redirects at load for every grid (incl. imported kits): a removed
+  // duplicate name resolves to its survivor instead of going silent.
+  sounds = sounds.map((s) => (s ? normalizeStoredSamplerPath(String(s)) : s));
   for (let i = sounds.length; i < config.total; i++) sounds[i] = defaults[i];
   return sounds;
 }
@@ -384,7 +388,9 @@ function normalizeStoredSamplerPath(stored) {
   let s = stored.replace(/^Legado sitio\//, 'Originales web/').replace(/\\/g, '/');
   s = s.replace(/^(Originales web\/)00/, '$1');
   if (/^00/.test(s) && !s.includes('/')) s = s.slice(2);
-  return s;
+  // Cleanup: path removed as a duplicate → play the copy that was kept.
+  // Exact + lowercase + chained lookup: a saved kit must never lose its sound.
+  return resolveSamplerRedirect(s, SAMPLER_REDIRECTS);
 }
 
 function preferDeployableSampler(stored) {
@@ -708,6 +714,169 @@ function prettyName(fileName) {
   // Keep pure numbers like "142" intact
   name = name.replace(/^[\d\s]+(?=[^\d\s])/, '');
   return name.trim();
+}
+
+function samplerPathsMatch(a, b) {
+  return String(a || '').replace(/\\/g, '/').toLowerCase() === String(b || '').replace(/\\/g, '/').toLowerCase();
+}
+
+/**
+ * Pads of the current grid already using `path` (labels like "Q" / "Pad 4").
+ * `excludeIndex` skips the pad being edited so it does not flag itself.
+ */
+function padUsageLabels(path, excludeIndex) {
+  if (!path) return [];
+  const total = gridConfigs[currentGridType]?.total || 0;
+  const labels = [];
+  for (let i = 0; i < total; i++) {
+    if (i === excludeIndex) continue;
+    if (!padsViewState[i]) continue;
+    if (!samplerPathsMatch(padsViewState[i], path)) continue;
+    labels.push(padKeyDisplayLabel(i, total) || `Pad ${i + 1}`);
+  }
+  return labels;
+}
+
+/** Toms of the battery (legacy view) already using `path`, excluding the one being edited. */
+function tomUsageLabels(path, excludeTomId) {
+  if (!path) return [];
+  const labels = [];
+  Object.keys(tomAudioMap).forEach((tomId) => {
+    if (tomId === excludeTomId) return;
+    if (!tomAudioMap[tomId]) return;
+    if (!samplerPathsMatch(tomAudioMap[tomId], path)) return;
+    labels.push(`Tom ${tomId.replace(/^tom-/, '')}`);
+  });
+  return labels;
+}
+
+// ===== Duplicados: mismo audio guardado con otro nombre =====
+
+/** path (lower, slashes) → Promise<fingerprint | null>. Cleared per session. */
+const samplerFingerprints = new Map();
+
+/** FNV-1a 32-bit over raw bytes as a short hex string. */
+function fnv1aChecksum(bytes) {
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < bytes.length; i++) {
+    hash ^= bytes[i];
+    hash = Math.imul(hash, 0x01000193) >>> 0;
+  }
+  return hash.toString(16).padStart(8, '0');
+}
+
+/**
+ * Cheap identity: total byte size + hash of the first 64 KB.
+ * Reads only a slice (GitHub Pages honours Range), so 20 assigned sounds
+ * cost ~1.3 MB instead of hundreds.
+ */
+function getSamplerFingerprint(path) {
+  if (!path) return Promise.resolve(null);
+  const key = path.replace(/\\/g, '/').toLowerCase();
+  if (!samplerFingerprints.has(key)) {
+    samplerFingerprints.set(key, (async () => {
+      const SLICE = 64 * 1024;
+      try {
+        const res = await fetch(samplerUrl(path), { headers: { Range: `bytes=0-${SLICE - 1}` } });
+        if (!res.ok) return null;
+        const range = /\/(\d+)\s*$/.exec(res.headers.get('content-range') || '');
+        const total = range ? Number(range[1]) : Number(res.headers.get('content-length')) || 0;
+        const bytes = new Uint8Array(await res.arrayBuffer());
+        const slice = bytes.length > SLICE ? bytes.subarray(0, SLICE) : bytes;
+        if (!slice.length) return null;
+        return `${total}:${slice.length}:${fnv1aChecksum(slice)}`;
+      } catch {
+        return null;
+      }
+    })());
+  }
+  return samplerFingerprints.get(key);
+}
+
+/** Assigned slots (current pads + battery toms) minus the one being edited. */
+function assignedSoundEntries({ skipPadIndex = null, skipTomId = null } = {}) {
+  const entries = [];
+  const total = gridConfigs[currentGridType]?.total || 0;
+  for (let i = 0; i < total; i++) {
+    if (i === skipPadIndex) continue;
+    const path = padsViewState[i];
+    if (path) entries.push({ label: padKeyDisplayLabel(i, total) || `Pad ${i + 1}`, path });
+  }
+  Object.keys(tomAudioMap).forEach((tomId) => {
+    if (tomId === skipTomId) return;
+    const path = tomAudioMap[tomId];
+    if (path) entries.push({ label: `Tom ${tomId.replace(/^tom-/, '')}`, path });
+  });
+  return entries;
+}
+
+function joinLabels(labels) {
+  if (labels.length <= 1) return labels[0] || '';
+  return `${labels.slice(0, -1).join(', ')} y ${labels[labels.length - 1]}`;
+}
+
+let duplicateNoteToken = 0;
+
+function setDuplicateNote(text) {
+  const note = document.getElementById('sampler-duplicate-note');
+  if (!note) return;
+  note.textContent = text || '';
+  note.hidden = !text;
+}
+
+/**
+ * Compares raw file bytes so two samplers renamed differently are still caught.
+ * `selectedPath` (the row just clicked) takes priority over assigned-vs-assigned.
+ */
+async function refreshDuplicateNote(selectedPath = '') {
+  const token = ++duplicateNoteToken;
+  const entries = assignedSoundEntries({
+    skipPadIndex: padSeleccionado !== null && padSeleccionado !== undefined ? padSeleccionado : null,
+    skipTomId: tomSeleccionado?.id || null,
+  });
+
+  const selected = selectedPath
+    ? { label: '', path: selectedPath, fp: await getSamplerFingerprint(selectedPath) }
+    : null;
+  const resolved = await Promise.all(
+    entries.map(async (entry) => ({ ...entry, fp: await getSamplerFingerprint(entry.path) }))
+  );
+  if (token !== duplicateNoteToken) return;
+
+  if (selected?.fp) {
+    const sameContent = resolved.filter(
+      (entry) => entry.fp === selected.fp && !samplerPathsMatch(entry.path, selected.path)
+    );
+    if (sameContent.length) {
+      setDuplicateNote(`Esta pista es la misma que ya suena en ${joinLabels(sameContent.map((e) => e.label))}.`);
+      return;
+    }
+  }
+
+  const groups = new Map();
+  resolved.forEach((entry) => {
+    if (!entry.fp) return;
+    const group = groups.get(entry.fp) || [];
+    group.push(entry);
+    groups.set(entry.fp, group);
+  });
+
+  for (const group of groups.values()) {
+    const seen = new Set();
+    const labels = [];
+    group.forEach((entry) => {
+      const key = entry.path.replace(/\\/g, '/').toLowerCase();
+      if (seen.has(key)) return;
+      seen.add(key);
+      labels.push(entry.label);
+    });
+    if (labels.length > 1) {
+      setDuplicateNote(`${joinLabels(labels)} tienen la misma pista con nombres distintos.`);
+      return;
+    }
+  }
+
+  setDuplicateNote('');
 }
 
 function saveSamplers() {
@@ -2144,13 +2313,20 @@ function initKitConfigShare(noteRepeatApply) {
 
 document.addEventListener('DOMContentLoaded', async () => {
   const isMainPage = document.getElementById('pads-grid') !== null;
+  setLoaderProgress(15);
   await initSiteChrome();
+  setLoaderProgress(55);
   const navVirtual = document.getElementById('nav-virtual');
   if (navVirtual) navVirtual.classList.add('active');
   setYearFooter();
   resumeOnUserGesture();
 
-  if (!isMainPage) return;
+  if (!isMainPage) {
+    releasePageLoader();
+    return;
+  }
+
+  setLoaderProgress(70);
 
   initAudioVisualizer({ analyser });
   initAudioWarmup();
@@ -2367,10 +2543,19 @@ document.addEventListener('DOMContentLoaded', async () => {
     loadBuffer: loadSamplerBuffer,
     connectHit: connectHitToOutput,
     pulseViz: pulseAudioVisualizer,
+    onError: (path, err) => {
+      setDuplicateNote(`No se pudo reproducir «${path}». ${err?.message || 'Audio no válido.'}`);
+    },
   };
 
   function previewSamplerFile(relativePath) {
     void previewSamplerPath(audioCtx, relativePath, previewDeps);
+  }
+
+  function handleSamplerPicked(path) {
+    if (padSeleccionado !== null && padSeleccionado !== undefined) padSamplerSeleccionado = path;
+    else samplerSeleccionado = path;
+    void refreshDuplicateNote(path);
   }
 
   function fillSamplerTab(currentPath, onPick) {
@@ -2378,8 +2563,17 @@ document.addEventListener('DOMContentLoaded', async () => {
     mountSamplerBrowser(samplerBrowserRoot, {
       currentPath,
       legacyList: samplerList,
-      onSelect: onPick,
+      onSelect: (path) => {
+        onPick(path);
+        handleSamplerPicked(path);
+      },
       onPreview: previewSamplerFile,
+      // Marca sonidos que ya están puestos en otro pad/tom.
+      getUsage: (path) => (
+        padSeleccionado !== null && padSeleccionado !== undefined
+          ? padUsageLabels(path, padSeleccionado)
+          : tomUsageLabels(path, tomSeleccionado?.id)
+      ),
     });
   }
 
@@ -2422,7 +2616,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     samplerSeleccionado = tomAudioMap[boton.id] || null;
     padSamplerSeleccionado = null;
     fillSamplerTab(samplerSeleccionado || '', (path) => { samplerSeleccionado = path; });
+    void refreshDuplicateNote('');
     if (keyInput) keyInput.value = '';
+
     if (editModal) editModal.open();
     else if (modal) modal.style.display = 'flex';
   }
@@ -2493,6 +2689,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   openPadEditModalRef = openPadEditModal;
 
   switchView('pads');
+  setLoaderProgress(90);
+  // Pads ya pintados: soltar la barra (espera a load + red de seguridad).
+  releasePageLoader();
 
   // Navegación con flechas en la lista de samplers
   if (modal) {

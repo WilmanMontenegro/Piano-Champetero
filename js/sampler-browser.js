@@ -83,6 +83,7 @@ export function buildLegacyCatalog(legacyList) {
  *   currentPath?: string,
  *   onSelect: (path: string) => void,
  *   onPreview: (path: string) => Promise<void>,
+ *   getUsage?: (path: string) => string[],
  *   legacyList?: string[],
  * }} opts
  */
@@ -94,164 +95,97 @@ export function mountSamplerBrowser(rootEl, opts) {
 
   const listEl = rootEl.querySelector('#sampler-list') || rootEl;
   const searchEl = rootEl.querySelector('#sampler-search');
-  const crumbEl = rootEl.querySelector('#sampler-breadcrumb');
-  const backBtn = rootEl.querySelector('#sampler-back-btn');
 
-  /** @type {object} */
-  let treeRoot = { name: 'Samplers', type: 'folder', children: [] };
   /** @type {object[]} */
   let allFiles = [];
-  /** @type {object | null} */
-  let currentFolder = null;
   let selectedPath = opts.currentPath || '';
   let searchQuery = '';
   let onSelect = opts.onSelect;
   let onPreview = opts.onPreview;
+  /** @type {(path: string) => string[]} */
+  let getUsage = typeof opts.getUsage === 'function' ? opts.getUsage : () => [];
 
-  function findFolderByPath(node, parts, depth = 0) {
-    if (!parts.length) return node;
-    if (depth >= parts.length) return node;
-    const name = parts[depth];
-    const child = (node.children || []).find((c) => c.type === 'folder' && c.name === name);
-    if (!child) return node;
-    return findFolderByPath(child, parts, depth + 1);
+  /** Flat list: no folders, so the picker is one long searchable column. */
+  function flatFiles() {
+    return allFiles.slice().sort((a, b) => a.name.localeCompare(b.name, 'es'));
   }
 
-  function folderTrail(folder) {
-    if (!folder || folder.name === treeRoot.name) return [];
-    const trail = [];
-    function walk(node, stack) {
-      if (node === folder) {
-        trail.push(...stack, node);
-        return true;
-      }
-      for (const child of node.children || []) {
-        if (child.type !== 'folder') continue;
-        if (walk(child, [...stack, node])) return true;
-      }
-      return false;
-    }
-    walk(treeRoot, []);
-    return trail.filter((n) => n.name !== treeRoot.name);
-  }
+  const PAGE_SIZE = 150;
 
-  function parentOf(folder) {
-    if (!folder || folder === treeRoot) return null;
-    const trail = folderTrail(folder);
-    if (trail.length <= 1) return treeRoot;
-    return trail[trail.length - 2];
-  }
-
-  function goBack() {
-    if (searchQuery.trim()) {
-      searchQuery = '';
-      if (searchEl) searchEl.value = '';
-      render();
-      return;
-    }
-    const parent = parentOf(currentFolder || treeRoot);
-    if (!parent) return;
-    currentFolder = parent;
-    render();
-  }
-
-  function updateBackButton() {
-    if (!backBtn) return;
-    const canBack = Boolean(searchQuery.trim()) || (currentFolder && currentFolder !== treeRoot);
-    backBtn.hidden = !canBack;
-  }
-
-  function renderBreadcrumb() {
-    if (!crumbEl) return;
-    crumbEl.innerHTML = '';
-
-    const home = document.createElement('button');
-    home.type = 'button';
-    home.className = 'sampler-crumb';
-    home.textContent = treeRoot.name;
-    home.addEventListener('click', () => {
-      searchQuery = '';
-      if (searchEl) searchEl.value = '';
-      currentFolder = treeRoot;
-      render();
-    });
-    crumbEl.appendChild(home);
-
-    if (searchQuery.trim()) {
-      const tag = document.createElement('span');
-      tag.className = 'sampler-crumb sampler-crumb--static';
-      tag.textContent = `Buscar: “${searchQuery.trim()}”`;
-      crumbEl.appendChild(tag);
-      return;
-    }
-
-    folderTrail(currentFolder).forEach((folder) => {
-      const sep = document.createElement('span');
-      sep.className = 'sampler-crumb-sep';
-      sep.textContent = '›';
-      crumbEl.appendChild(sep);
-
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'sampler-crumb';
-      btn.textContent = folder.name;
-      btn.addEventListener('click', () => {
-        currentFolder = folder;
-        render();
-      });
-      crumbEl.appendChild(btn);
-    });
-  }
-
-  function renderSearchResults(q) {
+  /** Renders in batches so 2 000+ rows never block the modal from opening. */
+  function renderList(files, emptyText) {
     listEl.innerHTML = '';
-    const needle = q.toLowerCase();
-    const hits = allFiles
-      .filter((f) => f.name.toLowerCase().includes(needle) || f.path.toLowerCase().includes(needle))
-      .slice(0, 200);
-
-    if (!hits.length) {
+    if (!files.length) {
       const empty = document.createElement('li');
       empty.className = 'sampler-empty';
-      empty.textContent = 'Sin resultados.';
+      empty.textContent = emptyText;
       listEl.appendChild(empty);
       return;
     }
 
-    hits.forEach((file) => {
-      listEl.appendChild(createFileRow(file.path, file.name, file.folder));
-    });
-  }
-
-  function createFolderRow(folder) {
-    const li = document.createElement('li');
-    li.className = 'sampler-folder';
-    li.tabIndex = 0;
-    li.innerHTML = `<span class="sampler-folder-icon" aria-hidden="true">📁</span><span class="sampler-folder-name">${escapeHtml(folder.name)}</span>`;
-    const open = () => {
-      currentFolder = folder;
-      if (searchEl) searchEl.value = '';
-      searchQuery = '';
-      render();
-    };
-    li.addEventListener('click', open);
-    li.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        open();
+    let rendered = 0;
+    const appendBatch = () => {
+      const frag = document.createDocumentFragment();
+      const end = Math.min(rendered + PAGE_SIZE, files.length);
+      for (; rendered < end; rendered++) {
+        frag.appendChild(createFileRow(files[rendered].path, files[rendered].name));
       }
-    });
-    return li;
+      listEl.appendChild(frag);
+    };
+
+    appendBatch();
+    if (files.length <= rendered) return;
+
+    const sentinel = document.createElement('li');
+    sentinel.className = 'sampler-sentinel';
+    sentinel.setAttribute('aria-hidden', 'true');
+    listEl.appendChild(sentinel);
+
+    const more = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      sentinel.remove();
+      appendBatch();
+      if (files.length > rendered) listEl.appendChild(sentinel);
+      else more.disconnect();
+    }, { root: listEl, rootMargin: '240px' });
+    more.observe(sentinel);
   }
 
-  function createFileRow(path, label, subtitle) {
+  function createFileRow(path, label) {
     const li = document.createElement('li');
     li.className = 'sampler-item';
     li.tabIndex = 0;
     li.title = path;
-    li.innerHTML = subtitle
-      ? `<span class="sampler-item-name">${escapeHtml(label.replace(/\.[^.]+$/, ''))}</span><span class="sampler-item-folder">${escapeHtml(subtitle)}</span>`
-      : escapeHtml(label.replace(/\.[^.]+$/, ''));
+    const usedBy = getUsage(path) || [];
+    const main = document.createElement('span');
+    main.className = 'sampler-item-main';
+    const nameEl = document.createElement('span');
+    nameEl.className = 'sampler-item-name';
+    nameEl.textContent = label.replace(/\.[^.]+$/, '');
+    main.appendChild(nameEl);
+    li.appendChild(main);
+
+    if (usedBy.length) {
+      li.classList.add('sampler-item--used');
+      const shown = usedBy.slice(0, 3);
+      const extra = usedBy.length - shown.length;
+      const badge = document.createElement('span');
+      badge.className = 'sampler-item-used';
+      badge.title = `Ya asignado a: ${usedBy.join(', ')}`;
+      shown.forEach((key) => {
+        const chip = document.createElement('span');
+        chip.className = 'sampler-item-key';
+        chip.textContent = key;
+        badge.appendChild(chip);
+      });
+      if (extra > 0) {
+        const more = document.createElement('span');
+        more.className = 'sampler-item-key';
+        more.textContent = `+${extra}`;
+        badge.appendChild(more);
+      }
+      li.appendChild(badge);
+    }
 
     if (selectedPath && pathsMatch(selectedPath, path)) li.classList.add('selected');
 
@@ -273,54 +207,29 @@ export function mountSamplerBrowser(rootEl, opts) {
     return li;
   }
 
-  function renderFolder(folder) {
-    listEl.innerHTML = '';
-    const folders = (folder.children || []).filter((c) => c.type === 'folder');
-    const files = (folder.children || []).filter((c) => c.type === 'file');
-
-    folders.sort((a, b) => a.name.localeCompare(b.name, 'es'));
-    files.sort((a, b) => a.name.localeCompare(b.name, 'es'));
-
-    folders.forEach((f) => listEl.appendChild(createFolderRow(f)));
-    files.forEach((f) => listEl.appendChild(createFileRow(f.path, f.name, '')));
-
-    if (!folders.length && !files.length) {
-      const empty = document.createElement('li');
-      empty.className = 'sampler-empty';
-      empty.textContent = 'Carpeta vacía.';
-      listEl.appendChild(empty);
-    }
-  }
-
   function render() {
-    renderBreadcrumb();
-    updateBackButton();
-    if (searchQuery.trim()) renderSearchResults(searchQuery.trim());
-    else renderFolder(currentFolder || treeRoot);
+    if (searchQuery.trim()) {
+      const needle = searchQuery.trim().toLowerCase();
+      const hits = flatFiles().filter(
+        (f) => f.name.toLowerCase().includes(needle) || f.path.toLowerCase().includes(needle)
+      );
+      renderList(hits, 'Sin resultados.');
+      return;
+    }
+    renderList(flatFiles(), 'No hay sonidos.');
   }
 
   function openAtPath(path) {
-    if (!path || !path.includes('/')) {
-      currentFolder = treeRoot;
-      render();
-      return;
-    }
-    const parts = path.split('/');
-    parts.pop();
-    currentFolder = findFolderByPath(treeRoot, parts);
+    selectedPath = path || selectedPath;
     render();
   }
 
   loadSamplerCatalog().then((data) => {
-    if (data) {
-      treeRoot = data.root;
+    if (data?.files?.length) {
       allFiles = data.files;
     } else if (opts.legacyList?.length) {
-      const legacy = buildLegacyCatalog(opts.legacyList);
-      treeRoot = legacy.root;
-      allFiles = legacy.files;
+      allFiles = buildLegacyCatalog(opts.legacyList).files;
     }
-    currentFolder = treeRoot;
     openAtPath(selectedPath);
   });
 
@@ -331,14 +240,11 @@ export function mountSamplerBrowser(rootEl, opts) {
     });
   }
 
-  if (backBtn) {
-    backBtn.addEventListener('click', goBack);
-  }
-
   const api = {
     open(nextOpts) {
       onSelect = nextOpts.onSelect;
       onPreview = nextOpts.onPreview;
+      getUsage = typeof nextOpts.getUsage === 'function' ? nextOpts.getUsage : () => [];
       selectedPath = nextOpts.currentPath || '';
       searchQuery = '';
       if (searchEl) searchEl.value = '';

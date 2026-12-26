@@ -1,0 +1,498 @@
+/* =====================================================
+   biblioteca.html — Biblioteca de sonidos
+   Escucha, selecciona y descarga por pack. Tokens del sitio.
+   ===================================================== */
+
+.library-wide {
+  max-width: min(1120px, calc(100% - var(--layout-content-gutter)));
+}
+
+.library-intro-card h2 {
+  font-size: clamp(2.2em, 5vw, 3em);
+  text-align: center;
+  margin-bottom: 0.8em;
+  color: var(--color-display);
+}
+
+.library-intro {
+  font-size: var(--font-size-md);
+  color: var(--color-text-muted);
+  text-align: center;
+  margin: 0;
+  line-height: var(--line-height-relaxed);
+}
+
+.library-search-heading {
+  text-align: left;
+  font-size: 1.4em;
+  margin-bottom: 0.6em;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.library-search {
+  width: 100%;
+  padding: 0.85em 1.1em;
+  border: 2px solid var(--color-gris-medio);
+  border-radius: var(--borde-radius-grande);
+  font-family: inherit;
+  font-size: var(--font-size-md);
+  color: var(--color-text);
+  background: var(--color-surface);
+  box-sizing: border-box;
+}
+
+.library-search:focus {
+  outline: none;
+  border-color: var(--color-principal);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-brand-green) 22%, transparent);
+}
+
+.library-result-count {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  margin: 0.7em 0 0;
+}
+
+.library-error {
+  margin-top: 1em;
+  padding: 1em 1.2em;
+  border-radius: var(--borde-radius);
+  background: var(--color-surface-red);
+  color: var(--color-text);
+  text-align: center;
+}
+
+.library-error p {
+  margin: 0 0 0.8em;
+}
+
+.library-error[hidden],
+.library-empty[hidden] {
+  display: none;
+}
+
+.library-empty {
+  text-align: center;
+  color: var(--color-text-muted);
+  margin: 1.5em 0 0.5em;
+}
+
+/* ---------- Botones ---------- */
+.library-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  min-height: 44px;
+  padding: 0.55em 1.15em;
+  border: 1px solid var(--chrome-btn-border);
+  border-radius: var(--borde-radius);
+  background: var(--chrome-btn-bg);
+  color: var(--chrome-btn-fg);
+  font-family: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: var(--chrome-btn-shadow);
+}
+
+.library-btn:hover {
+  background: var(--chrome-btn-bg-hover);
+}
+
+.library-btn--primary {
+  border: none;
+  background: var(--gradient-btn-primary);
+  color: var(--btn-primary-fg);
+  text-shadow: var(--btn-primary-shadow-text);
+  box-shadow: var(--sombra-btn);
+}
+
+.library-btn--primary:hover {
+  background: var(--gradient-btn-primary-hover);
+}
+
+.library-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+/* ---------- Packs ---------- */
+.library-packs {
+  margin-top: 1.2em;
+  display: flex;
+  flex-direction: column;
+  gap: 1.4em;
+}
+
+.library-pack-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+  flex-wrap: wrap;
+  padding-bottom: 0.5em;
+  border-bottom: 2px solid transparent;
+  border-image: var(--gradient-card-edge) 1;
+}
+
+.library-pack-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55em;
+  min-height: 44px;
+  padding: 0.3em 0.4em;
+  border: none;
+  background: transparent;
+  color: var(--color-display);
+  font-family: var(--font-display);
+  font-size: 1.25em;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+}
+
+.library-pack-toggle i {
+  color: var(--icon-edit);
+  font-size: 0.95em;
+}
+
+.library-pack-count {
+  font-family: var(--font-body);
+  font-size: 0.72em;
+  font-weight: 700;
+  padding: 0.15em 0.6em;
+  border-radius: 999px;
+  background: var(--color-tint-yellow);
+  color: var(--color-text);
+}
+
+.library-pack-select {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  min-height: 44px;
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.library-pack-select input {
+  width: 1.15rem;
+  height: 1.15rem;
+  accent-color: var(--color-principal);
+  cursor: pointer;
+}
+
+/* ---------- Filas de sonido ---------- */
+.library-list {
+  list-style: none;
+  margin: 0.6em 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.library-list[hidden] {
+  display: none;
+}
+
+.library-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  padding: 0.35rem 0.6rem;
+  border-radius: var(--borde-radius);
+  background: var(--color-surface);
+}
+
+.library-row:nth-child(even) {
+  background: var(--color-surface-yellow);
+}
+
+.library-row.is-selected {
+  background: var(--color-tint-yellow);
+  box-shadow: inset 0 0 0 2px var(--chrome-btn-border-hover);
+}
+
+.library-row-check {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex-shrink: 0;
+  accent-color: var(--color-principal);
+  cursor: pointer;
+}
+
+.library-row-play,
+.library-row-download {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  border: 1px solid var(--chrome-btn-border);
+  background: var(--chrome-btn-bg);
+  color: var(--chrome-btn-fg);
+  font-size: 1rem;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.library-row-play:hover,
+.library-row-download:hover {
+  background: var(--chrome-btn-bg-hover);
+}
+
+.library-row.is-playing .library-row-play {
+  border: none;
+  background: var(--gradient-btn-primary);
+  color: var(--btn-primary-fg);
+}
+
+.library-row-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--font-size-sm);
+  color: var(--color-text);
+}
+
+.library-row-ext {
+  flex-shrink: 0;
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+}
+
+.library-sentinel {
+  height: 1px;
+}
+
+/* ---------- Barra de selección ---------- */
+.library-selection-bar {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 1rem;
+  z-index: var(--z-nav);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.6rem 0.9rem;
+  max-width: calc(100% - 2rem);
+  padding: 0.8rem 1.1rem;
+  border: 2px solid transparent;
+  border-radius: var(--borde-radius-grande);
+  background:
+    linear-gradient(var(--color-card), var(--color-card)) padding-box,
+    var(--gradient-card-edge) border-box;
+  box-shadow: var(--sombra-card);
+}
+
+.library-selection-bar[hidden] {
+  display: none;
+}
+
+body:has(.library-selection-bar:not([hidden])) {
+  padding-bottom: 7rem;
+}
+
+.library-selection-count {
+  font-weight: 700;
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+}
+
+.library-status {
+  flex-basis: 100%;
+  text-align: center;
+  margin: 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.library-status:empty {
+  display: none;
+}
+
+/* ---------- Foco visible ---------- */
+.library-packs :is(button, a, input),
+.library-selection-bar :is(button, a, input),
+.library-controls-card :is(button, input) {
+  outline-offset: 2px;
+}
+
+.library-packs :is(button, a, input):focus-visible,
+.library-selection-bar :is(button, a, input):focus-visible,
+.library-controls-card :is(button, input):focus-visible {
+  outline: 3px solid var(--focus-ring);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 767px) {
+  .library-row {
+    gap: 0.45rem;
+    padding: 0.35rem 0.45rem;
+  }
+
+  .library-row-name {
+    font-size: var(--font-size-xs);
+  }
+
+  .library-pack-toggle {
+    font-size: 1.1em;
+  }
+
+  .library-selection-bar {
+    bottom: 0.5rem;
+    width: calc(100% - 1rem);
+    padding: 0.65rem 0.8rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .library-selection-bar,
+  .library-row-play,
+  .library-row-download,
+  .library-btn {
+    transition: none;
+  }
+}
+
+/* ---------- Modal comunidad WhatsApp (previo a descarga) ---------- */
+.library-wa-modal {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal-overlay);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(0, 0, 0, 0.58);
+  backdrop-filter: blur(4px);
+}
+
+.library-wa-modal[hidden] {
+  display: none;
+}
+
+.library-wa-card {
+  position: relative;
+  width: min(420px, 100%);
+  padding: 2rem 1.5rem 1.4rem;
+  border: 2px solid transparent;
+  border-radius: var(--borde-radius-grande);
+  background:
+    linear-gradient(var(--color-card), var(--color-card)) padding-box,
+    var(--gradient-card-edge) border-box;
+  box-shadow: var(--sombra-card);
+  text-align: center;
+  color: var(--color-text);
+}
+
+.library-wa-close {
+  position: absolute;
+  top: 0.65rem;
+  right: 0.65rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+
+.library-wa-close:hover {
+  background: var(--color-tint-yellow);
+  color: var(--color-text);
+}
+
+.library-wa-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 0.9rem;
+  border-radius: 999px;
+  background: var(--color-whatsapp);
+  color: var(--color-blanco);
+  font-size: 2rem;
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--color-whatsapp) 35%, transparent);
+}
+
+.library-wa-title {
+  margin: 0 0 0.65rem;
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  color: var(--color-display);
+}
+
+.library-wa-copy {
+  margin: 0 0 1.25rem;
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-relaxed);
+  color: var(--color-text-muted);
+}
+
+.library-wa-join {
+  width: 100%;
+  min-height: 48px;
+  border: none;
+  background: var(--color-whatsapp);
+  color: var(--color-blanco);
+  font-size: var(--font-size-md);
+  text-decoration: none;
+  box-shadow: var(--sombra-btn);
+}
+
+.library-wa-join:hover {
+  background: var(--color-whatsapp-hover);
+}
+
+.library-wa-already {
+  display: inline-block;
+  margin-top: 0.85rem;
+  padding: 0.4rem 0.6rem;
+  border: none;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-family: inherit;
+  font-size: var(--font-size-xs);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.library-wa-already:hover {
+  color: var(--color-text);
+}
+
+.library-wa-card :is(a, button):focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}

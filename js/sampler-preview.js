@@ -33,6 +33,7 @@ export function stopSamplerPreview() {
  *   loadBuffer: (url: string) => Promise<AudioBuffer>,
  *   connectHit: (node: AudioNode) => void,
  *   pulseViz?: () => void,
+ *   onError?: (path: string, err: unknown) => void,
  * }} deps
  */
 export async function previewSamplerPath(audioCtx, relativePath, deps) {
@@ -56,7 +57,9 @@ export async function previewSamplerPath(audioCtx, relativePath, deps) {
       if (previewSource === source) previewSource = null;
     };
     deps.pulseViz?.();
-  } catch {
-    /* ignore preview errors */
+  } catch (err) {
+    // Un sampler que no carga suena a "no pasa nada": avisar en consola y en UI.
+    console.warn('[preview] no se pudo reproducir', relativePath, err);
+    deps.onError?.(relativePath, err);
   }
 }

@@ -2,3 +2,9 @@
 .playwright-mcp/
 .claude/
 .vscode/
+.engram/
+
+# Temporales de diagnósticos
+.ux-evidence/
+*.bak
+*.log

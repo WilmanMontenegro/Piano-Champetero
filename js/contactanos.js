@@ -1,5 +1,5 @@
 // js/contactanos.js — lógica para la página de contacto
-import { initSiteChrome, setYearFooter, resumeOnUserGesture } from './common.js';
+import { initSiteChrome, setYearFooter, resumeOnUserGesture, setLoaderProgress, releasePageLoader } from './common.js';
 import { WHATSAPP_COMMUNITY_URL } from './site-config.js';
 import { WHATSAPP_GROUP_ICON_SVG } from './whatsapp-group-icon.js';
 
@@ -17,10 +17,13 @@ function initWhatsAppCommunityCTA() {
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
+  setLoaderProgress(20);
   await initSiteChrome();
   setYearFooter();
   resumeOnUserGesture();
   initWhatsAppCommunityCTA();
+  setLoaderProgress(80);
+  releasePageLoader();
 
   const isContactPage = document.getElementById('contact-form') !== null;
   if (!isContactPage) return;

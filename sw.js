@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bateria-champeta-v329';
+const CACHE_NAME = 'bateria-champeta-v339';
 
 /**
  * Precache only real files (GitHub Pages returns 404 for bare directories).
@@ -8,6 +8,7 @@ const STATIC_ASSETS = [
   '/',
   '/index.html',
   '/virtual.html',
+  '/biblioteca.html',
   '/contactanos.html',
   '/sobre-nosotros.html',
   '/politicas-privacidad.html',
@@ -22,10 +23,12 @@ const STATIC_ASSETS = [
   '/styles/components/nav.css',
   '/styles/components/ticker.css',
   '/styles/components/whatsapp-fab.css',
+  '/styles/components/page-loader.css',
   '/styles/responsive.css',
   '/styles/common.css',
   '/styles/index.css',
   '/styles/virtual.css',
+  '/styles/biblioteca.css',
   '/styles/contactanos.css',
   '/styles/politicas-privacidad.css',
   '/styles/sobre-nosotros.css',
@@ -34,6 +37,7 @@ const STATIC_ASSETS = [
   '/js/audio-bus.js',
   '/js/audio-visualizer.js',
   '/js/sampler-path.js',
+  '/js/sampler-redirects.js',
   '/js/sampler-browser.js',
   '/js/sampler-preview.js',
   '/js/note-repeat.js',
@@ -44,6 +48,7 @@ const STATIC_ASSETS = [
   '/js/pattern-loop.js',
   '/js/kit-config-share.js',
   '/js/virtual.js',
+  '/js/biblioteca.js',
   '/js/contactanos.js',
   '/js/modal-utils.js',
   '/js/politicas-privacidad.js',
@@ -164,7 +169,11 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== location.origin) return;
 
   // App shell: network-first so deploys win over stale Cache Storage
-  if (request.mode === 'navigate' || /\.(js|css|html)$/.test(url.pathname) || url.pathname.endsWith('/')) {
+  if (
+    request.mode === 'navigate' ||
+    /\.(js|css|html|json)$/.test(url.pathname) ||
+    url.pathname.endsWith('/')
+  ) {
     event.respondWith(networkFirst(request));
     return;
   }

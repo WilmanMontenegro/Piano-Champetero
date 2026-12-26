@@ -16,10 +16,10 @@ No se usa Claude Code ni configuración de VS Code en el repo (`.claude/`, `.vsc
 - **Brillo al tocar** pads y toms (paleta caribeña).
 - Nav **desktop-first**; menú hamburguesa solo si el header es estrecho.
 - Cinta de agradecimientos desde `js/site-config.js` (un solo lugar para nombres).
+- **Biblioteca de sonidos** (`biblioteca.html`): escuchar y descargar por pack (DD14, SK5…), uno suelto o varios en ZIP.
 
 ## En progreso
 
-- Organización del catálogo de sonidos (máquinas tipo DD14, SK5).
 - Vista **piano champetero**.
 
 ## Estructura rápida

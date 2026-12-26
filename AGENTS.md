@@ -26,7 +26,7 @@ Do **not** use or add `.claude/` or `.vscode/` config (legacy / local IDE). **Cu
 ## Repo layout
 
 ```
-├── index.html, virtual.html, sobre-nosotros.html, contactanos.html, politicas-privacidad.html
+├── index.html, virtual.html, biblioteca.html, sobre-nosotros.html, contactanos.html, politicas-privacidad.html
 ├── header.html, nav.html              # Fetched by common.js
 ├── js/
 │   ├── site-config.js                 # Parameters: ticker, AUDIO_UI, nav compact px
@@ -34,6 +34,7 @@ Do **not** use or add `.claude/` or `.vscode/` config (legacy / local IDE). **Cu
 │   ├── virtual.js                     # Battery + pads, audio, modals, storage
 │   ├── pad-keyboard.js                # Default key layout (linear QWERTY rows)
 │   ├── modal-utils.js
+│   ├── biblioteca.js                  # Biblioteca pública: packs, preview, selección, ZIP
 │   └── contactanos.js
 ├── styles/
 │   ├── reset.css
@@ -43,7 +44,8 @@ Do **not** use or add `.claude/` or `.vscode/` config (legacy / local IDE). **Cu
 │   ├── responsive.css                 # Viewport breakpoints (desktop-first)
 │   └── virtual.css (+ page CSS per HTML)
 ├── manifest.json, sw.js
-└── samplers/                          # WAV/MP3 samples
+├── scripts/                           # flatten / dedupe / catalog / checks
+└── samplers/                          # WAV/MP3 samples, flat (no subfolders)
 ```
 
 ## Where to edit (single source of truth)
@@ -63,6 +65,8 @@ Do **not** use or add `.claude/` or `.vscode/` config (legacy / local IDE). **Cu
 | Nav hamburger (móvil) | `js/common.js` → `initHamburgerMenu()` (delegación en `document`, clase `html.nav-open`); panel fijo en `nav.css` ≤767px |
 | Desktop/tablet/mobile breakpoints | `styles/tokens.css` → `--bp-desktop-min` 1024, `--bp-tablet-min` 768, `--bp-mobile-max` 767; `responsive.css` |
 | Battery / pads behavior | `js/virtual.js`, `styles/virtual.css` |
+| Biblioteca (descarga) | `biblioteca.html`, `js/biblioteca.js`, `styles/biblioteca.css` |
+| Duplicados de audio / mapa | `scripts/audit-sampler-duplicates.py` (dry-run default), `scripts/check-config-resolution.mjs` |
 
 ## Conventions (strict)
 
@@ -115,11 +119,11 @@ Same **edit** flow: **Editar** → cell → modal **Sonido** / **Tecla** → **G
 - **Header:** tokens `--header-title-size`, `--header-padding-top`; sin `content-visibility` (recortaba dropdown). Mismo chrome en todas las páginas.
 - **Pad/tom hit feedback:** Caribbean palette glow on press (`virtual.css` + `AUDIO_UI.hitFlashMs`); idle pads use brand gradient (not per-pad rainbow).
 - **virtual.html:** mismo header/nav que el resto (`header.html` + estilos globales); botón **Inmersión** oculta cinta, header y footer.
+- **Biblioteca:** `biblioteca.html` — packs derivados de los orígenes en `sampler-redirects.js`, buscador, preview de una voz, selección múltiple y ZIP en el navegador (sin dependencias).
 - **Desktop-first product:** PC primary; mobile usable but secondary (touch/audio latency).
 
 ## Roadmap (not shipped)
 
-- Sampler catalog UI: machine selects (DD14, SK5, …) — contributor idea (Jiliar Silgado).
 - Piano champetero view — collaboration inquiry (Jair).
 
 ## Quick commands
@@ -127,8 +131,20 @@ Same **edit** flow: **Editar** → cell → modal **Sonido** / **Tecla** → **G
 - Local: `python -m http.server 8000` → `http://localhost:8000/virtual.html` 
 - Deploy: push `main` → GitHub Pages (wait 1–3 min) 
 - After CSS/JS changes: bump `CACHE_NAME` in `sw.js` 
-- **PWA cache:** JS/CSS/HTML use network-first (avoid stale ES module graphs); samplers cache-on-success; never precache bare directories (`/samplers/` 404s on Pages) 
+- **PWA cache:** JS/CSS/HTML/JSON use network-first (avoid stale ES module graphs); samplers cache-on-success; never precache bare directories (`/samplers/` 404s on Pages) 
 - Analytics / ads: GA4 `G-YJZ8CP6J3L`, AdSense, PropellerAds, JSON-LD, `sitemap.xml`
+
+## Samplers
+
+`samplers/` es una lista plana: 2 400+ archivos en la raíz, sin subcarpetas. Tras agregar o renombrar:
+
+```
+python scripts/build-sampler-catalog.py --deploy   # regenera samplers-catalog.json
+```
+
+`js/sampler-redirects.js` mapea rutas viejas → archivo actual, para que los kits guardados en `localStorage` sigan sonando. Es generado: no editarlo a mano.
+
+Auditoría de duplicados (audio idéntico, no de nombre): `python scripts/audit-sampler-duplicates.py` (dry-run con reporte en `scripts/audit-duplicates-report.md`); `--apply-report` solo borra lo probado idéntico por comparación directa, deja el nombre más descriptivo y el mapa solo crece. Antes de publicar cambios de samplers: `node scripts/check-config-resolution.mjs` debe dar OK (toda configuración guardada resuelve a un archivo vivo).
 
 ## Analytics (preserve)
 

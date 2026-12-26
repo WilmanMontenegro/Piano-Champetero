@@ -1,13 +1,8 @@
 /* =====================================================
    Estilos comunes — cargar después de reset.css
-   Estructura: tokens → componentes → responsive → base UI
+   Orden: tokens → componentes → responsive (los <link> del HTML).
+   Sin @import: cada archivo se pide en paralelo, no en cascada.
    ===================================================== */
-
-@import url('tokens.css');
-@import url('components/nav.css');
-@import url('components/ticker.css');
-@import url('components/whatsapp-fab.css');
-@import url('responsive.css');
 
 /* ===================== BASE ===================== */
 * {

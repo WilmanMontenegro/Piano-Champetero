@@ -16,6 +16,43 @@ export function samplerUrl(relativePath) {
   );
 }
 
+/** @type {WeakMap<object, Map<string, string>>} */
+const redirectLowerCache = new WeakMap();
+
+/**
+ * Sigue el mapa de redirects hasta el archivo actual.
+ * Exacto primero; si no hay clave exacta, busca por minúsculas (un kit
+ * guardado con otra capitalización no debe perder su sonido). Acotado a
+ * 5 saltos por seguridad ante ciclos.
+ * @param {string} stored
+ * @param {Record<string, string>} redirects
+ * @returns {string}
+ */
+export function resolveSamplerRedirect(stored, redirects) {
+  if (!stored || !redirects) return stored;
+  let current = stored.replace(/\\/g, '/');
+  for (let i = 0; i < 5; i++) {
+    let next = null;
+    if (Object.prototype.hasOwnProperty.call(redirects, current)) {
+      next = redirects[current];
+    } else {
+      let lower = redirectLowerCache.get(redirects);
+      if (!lower) {
+        lower = new Map();
+        for (const [key, value] of Object.entries(redirects)) {
+          const lk = key.toLowerCase();
+          if (!lower.has(lk)) lower.set(lk, value);
+        }
+        redirectLowerCache.set(redirects, lower);
+      }
+      next = lower.get(current.toLowerCase()) || null;
+    }
+    if (!next || next === current) break;
+    current = next.replace(/\\/g, '/');
+  }
+  return current;
+}
+
 /** @param {string} path */
 export function samplerBasename(path) {
   if (!path) return '';
