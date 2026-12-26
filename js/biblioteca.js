@@ -253,6 +253,11 @@ let playTimer = 0;
 let zipping = false;
 
 function ensureAudio() {
+  try {
+    if (navigator.audioSession && navigator.audioSession.type !== 'playback') {
+      navigator.audioSession.type = 'playback';
+    }
+  } catch { /* ignore */ }
   if (!audioCtx) {
     const Ctor = window.AudioContext || window.webkitAudioContext;
     audioCtx = new Ctor();

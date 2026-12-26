@@ -43,6 +43,17 @@ import {
   listPatternLoops,
 } from './pattern-loop.js';
 
+// iOS Safari: bypass physical silent switch (iOS 16.4+) so Web Audio plays reliably
+function ensurePlaybackAudioSession() {
+  try {
+    if (navigator.audioSession && navigator.audioSession.type !== 'playback') {
+      navigator.audioSession.type = 'playback';
+    }
+  } catch { /* ignore */ }
+}
+
+ensurePlaybackAudioSession();
+
 // Interactive + native device rate (forced 48k resampled on many phones → extra latency)
 const audioCtx = new (window.AudioContext || window.webkitAudioContext)({
   latencyHint: 'interactive',
@@ -440,11 +451,7 @@ function reconcileSamplerAssignments() {
 /** Unlock AudioContext early (capture) so hit path rarely waits on resume(). */
 function initAudioWarmup() {
   let primed = false;
-  const warm = () => {
-    if (audioCtx.state === 'suspended') void audioCtx.resume();
-    // iOS: silent buffer on first gesture unlocks output before the real hit
-    if (primed) return;
-    primed = true;
+  const playSilentUnlock = () => {
     try {
       const buf = audioCtx.createBuffer(1, 1, audioCtx.sampleRate);
       const src = audioCtx.createBufferSource();
@@ -453,10 +460,37 @@ function initAudioWarmup() {
       src.start(0);
     } catch { /* ignore */ }
   };
+  const warm = () => {
+    ensurePlaybackAudioSession();
+    const notRunning = audioCtx.state !== 'running';
+    if (notRunning) {
+      primed = false;
+      void audioCtx.resume();
+    }
+    // iOS: silent buffer unlocks output on first gesture and after interruptions
+    if (primed) return;
+    primed = true;
+    playSilentUnlock();
+  };
+  // Re-arm silent unlock if iOS puts the context into 'suspended' or 'interrupted'
+  try {
+    audioCtx.addEventListener('statechange', () => {
+      if (audioCtx.state !== 'running') primed = false;
+    });
+  } catch { /* ignore */ }
   document.addEventListener('pointerdown', warm, { capture: true, passive: true });
   document.addEventListener('keydown', warm, { capture: true, passive: true });
   document.addEventListener('touchstart', warm, { capture: true, passive: true });
+  document.addEventListener('touchend', warm, { capture: true, passive: true });
   document.addEventListener('user-gesture', warm);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') return;
+    ensurePlaybackAudioSession();
+    if (audioCtx.state !== 'running') {
+      primed = false;
+      void audioCtx.resume();
+    }
+  });
 }
 
 function assignedSamplerPaths() {
@@ -2821,7 +2855,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
 
   window.addEventListener('focus', async () => {
-    if (audioCtx.state === 'suspended') await audioCtx.resume();
+    ensurePlaybackAudioSession();
+    if (audioCtx.state !== 'running') await audioCtx.resume();
     await preloadAllSamplers();
     if (currentViewMode === 'pads') {
       const config = gridConfigs[currentGridType];
