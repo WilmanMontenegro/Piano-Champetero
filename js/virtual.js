@@ -147,13 +147,45 @@ function endPlayGlide(e) {
   glidePointers.delete(e.pointerId);
 }
 
+/** Mobile touch-glide: Touch.identifier → last pad/tom under finger (null = gap). */
+const touchGlideMap = new Map();
+
+function onTouchGlideMove(e) {
+  if (!touchGlideMap.size) return;
+  for (let i = 0; i < e.changedTouches.length; i++) {
+    const t = e.changedTouches[i];
+    if (!touchGlideMap.has(t.identifier)) continue;
+    const prev = touchGlideMap.get(t.identifier);
+    const next = hitPlayTarget(t.clientX, t.clientY);
+    if (glideTargetsEqual(prev, next)) continue;
+    glideLeave(prev);
+    if (next) glideEnter(next);
+    touchGlideMap.set(t.identifier, next);
+  }
+}
+
+function endTouchGlide(e) {
+  if (!touchGlideMap.size) return;
+  for (let i = 0; i < e.changedTouches.length; i++) {
+    const id = e.changedTouches[i].identifier;
+    if (!touchGlideMap.has(id)) continue;
+    glideLeave(touchGlideMap.get(id));
+    touchGlideMap.delete(id);
+  }
+}
+
 function initPlayGlide() {
   document.addEventListener('pointermove', onPlayGlideMove, { capture: true, passive: true });
   document.addEventListener('pointerup', endPlayGlide, { capture: true });
   document.addEventListener('pointercancel', endPlayGlide, { capture: true });
+  document.addEventListener('touchmove', onTouchGlideMove, { capture: true, passive: true });
+  document.addEventListener('touchend', endTouchGlide, { capture: true, passive: true });
+  document.addEventListener('touchcancel', endTouchGlide, { capture: true, passive: true });
   window.addEventListener('blur', () => {
     for (const target of glidePointers.values()) glideLeave(target);
     glidePointers.clear();
+    for (const target of touchGlideMap.values()) glideLeave(target);
+    touchGlideMap.clear();
   });
 }
 
@@ -461,9 +493,10 @@ function initAudioWarmup() {
     } catch { /* ignore */ }
   };
   const warm = () => {
+    // Fast-path: zero work on every hit once AudioContext is running and unlocked
+    if (primed && audioCtx.state === 'running') return;
     ensurePlaybackAudioSession();
-    const notRunning = audioCtx.state !== 'running';
-    if (notRunning) {
+    if (audioCtx.state !== 'running') {
       primed = false;
       void audioCtx.resume();
     }
@@ -971,6 +1004,40 @@ async function preloadAllSamplers() {
 }
 
 
+/** Cached leading-silence skip (in seconds) per AudioBuffer — trims MP3/WAV dead air once at decode. */
+const bufferStartOffsets = new WeakMap();
+const START_SILENCE_THRESHOLD = 0.012;
+const START_SILENCE_MIN_SEC = 0.002;
+const START_SILENCE_MAX_SEC = 0.15;
+const START_SILENCE_PRE_ROLL_SEC = 0.001;
+
+function getBufferStartOffset(buffer) {
+  if (bufferStartOffsets.has(buffer)) return bufferStartOffsets.get(buffer);
+  let offset = 0;
+  try {
+    const sr = buffer.sampleRate;
+    const scanLen = Math.min(buffer.length, Math.floor(sr * START_SILENCE_MAX_SEC));
+    const channels = Math.min(buffer.numberOfChannels, 2);
+    let firstIdx = scanLen;
+    for (let ch = 0; ch < channels; ch++) {
+      const data = buffer.getChannelData(ch);
+      for (let i = 0; i < firstIdx; i++) {
+        const v = data[i];
+        if (v > START_SILENCE_THRESHOLD || v < -START_SILENCE_THRESHOLD) {
+          firstIdx = i;
+          break;
+        }
+      }
+    }
+    if (firstIdx < scanLen) {
+      const trimmed = Math.max(0, firstIdx / sr - START_SILENCE_PRE_ROLL_SEC);
+      if (trimmed >= START_SILENCE_MIN_SEC) offset = trimmed;
+    }
+  } catch { /* ignore */ }
+  bufferStartOffsets.set(buffer, offset);
+  return offset;
+}
+
 function playSamplerVoice(buffer, voiceKey, { force = false } = {}) {
   const now = audioCtx.currentTime;
   const last = lastTriggerAt.get(voiceKey) ?? 0;
@@ -997,7 +1064,9 @@ function playSamplerVoice(buffer, voiceKey, { force = false } = {}) {
     if (activeVoices.get(voiceKey) === voice) activeVoices.delete(voiceKey);
   };
 
-  source.start(0);
+  const startOffset = getBufferStartOffset(buffer);
+  if (startOffset > 0) source.start(0, startOffset);
+  else source.start(0);
   pulseAudioVisualizer();
 }
 
@@ -1225,7 +1294,24 @@ function generatePadsView() {
     pad.appendChild(soundLabel);
     padsGrid.appendChild(pad);
 
+    // Touch fast-path: fires immediately before synthesized pointerdown on iOS/Android
+    pad.addEventListener('touchstart', (e) => {
+      if (modoEdicion) {
+        e.preventDefault();
+        if (openPadEditModalRef) openPadEditModalRef(i);
+        return;
+      }
+      activatePadSound(i);
+      beginPadNoteRepeat(i);
+      const target = { kind: 'pad', id: i };
+      for (let t = 0; t < e.changedTouches.length; t++) {
+        touchGlideMap.set(e.changedTouches[t].identifier, target);
+      }
+      e.preventDefault();
+    }, { passive: false });
+
     pad.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'touch') return;
       if (e.button !== 0) return;
       if (modoEdicion) {
         e.preventDefault();
@@ -1233,10 +1319,6 @@ function generatePadsView() {
         return;
       }
       e.preventDefault();
-      if (typeof window.getSelection === 'function') {
-        const sel = window.getSelection();
-        if (sel && sel.rangeCount) sel.removeAllRanges();
-      }
       const target = { kind: 'pad', id: i };
       activatePadSound(i);
       beginPadNoteRepeat(i);
@@ -2760,7 +2842,24 @@ document.addEventListener('DOMContentLoaded', async () => {
   Object.keys(tomAudioMap).forEach(tomId => {
     const boton = document.getElementById(tomId);
     if (boton) {
+      boton.addEventListener('touchstart', e => {
+        if (modoEdicion) {
+          e.preventDefault();
+          e.stopPropagation();
+          abrirModal(boton);
+          return;
+        }
+        activateTomSampler(tomId);
+        beginTomNoteRepeat(tomId);
+        const target = { kind: 'tom', id: tomId };
+        for (let t = 0; t < e.changedTouches.length; t++) {
+          touchGlideMap.set(e.changedTouches[t].identifier, target);
+        }
+        e.preventDefault();
+      }, { passive: false });
+
       boton.addEventListener('pointerdown', e => {
+        if (e.pointerType === 'touch') return;
         if (e.button !== 0) return;
         if (modoEdicion) {
           e.preventDefault();
