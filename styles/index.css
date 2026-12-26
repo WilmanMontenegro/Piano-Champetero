@@ -1,36 +1,380 @@
 /* =====================================================
-   ESTILOS ESPECÍFICOS - index.html
+   index.html — Entrada principal de Batería Champetera
+   Identidad caribeña auténtica (sin plantillas genéricas).
+   Tokens de styles/tokens.css; claro y oscuro.
    ===================================================== */
 
-/* Sobrescribe padding de main para landing page */
-.index-page main {
-  padding: 2rem 0;
+.index-page .home-main {
+  gap: 1.75rem;
+  padding: 1.5rem 0 2.5rem;
 }
 
-section h2 {
-  color: var(--color-display);
-  font-weight: 700;
-}
-
-/* FAQ accordion — native <details name="faq"> (one open at a time) */
-.faq-item {
-  margin-bottom: 0.75em;
+/* Evita que common.css envuelva todas las secciones en la misma tarjeta clonada */
+.index-page .home-main > section {
+  width: min(1120px, calc(100% - var(--layout-content-gutter)));
+  max-width: none;
+  margin: 0 auto;
   padding: 0;
-  background: var(--color-surface);
-  border-radius: 8px;
-  border: 1px solid color-mix(in srgb, var(--color-brand-dark) 8%, transparent);
-  border-left: 3px solid var(--accent-soft-yellow);
-  overflow: hidden;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
-.faq-item:nth-of-type(3n + 2) {
-  border-left-color: var(--accent-soft-green);
+/* ================= HERO ================= */
+.index-page .home-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(260px, 0.85fr);
+  align-items: center;
+  gap: 2rem clamp(1.5rem, 4vw, 3.5rem);
+  padding: clamp(1.4rem, 3vw, 2.5rem);
+  border-radius: 20px;
+  background: var(--color-card);
+  box-shadow: var(--sombra-card);
+}
+
+.home-hero__copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: 1rem;
+}
+
+.index-page .home-hero__title {
+  margin: 0;
+  text-align: left;
+  font-family: var(--font-display);
+  font-size: clamp(2.15rem, 4.6vw, 3.35rem);
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  color: var(--color-display);
+  text-wrap: balance;
+}
+
+.home-hero__lead {
+  margin: 0;
+  max-width: 52ch;
+  font-size: clamp(1rem, 0.92rem + 0.3vw, 1.12rem);
+  line-height: 1.55;
+  color: var(--color-text-muted);
+}
+
+.home-hero__lead strong {
+  color: var(--color-text);
+}
+
+.home-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.25rem;
+}
+
+.home-hero__primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 50px;
+  padding: 0.75rem 1.55rem;
+  font-size: 1rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.home-hero__secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 50px;
+  padding: 0.75rem 1.35rem;
+  border: 2px solid var(--chrome-btn-border);
+  border-radius: var(--borde-radius-grande);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
+}
+
+.home-hero__secondary:hover {
+  background: var(--color-tint-yellow);
+  border-color: var(--color-principal);
+}
+
+.home-hero__secondary:focus-visible,
+.home-hero__primary:focus-visible,
+.home-path__link:focus-visible,
+.home-pad:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.home-hero__note {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+/* ---------- Mini pad REAL de prueba (2x2) ---------- */
+.home-demo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.home-demo__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(112px, 1fr));
+  gap: 0.85rem;
+  width: min(320px, 100%);
+  padding: 0.9rem;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--color-brand-dark) 8%, var(--color-surface));
+}
+
+[data-theme="dark"] .home-demo__grid {
+  background: rgba(0, 0, 0, 0.36);
+}
+
+.home-pad {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  aspect-ratio: 1;
+  padding: 0.6rem;
+  border: 2px solid color-mix(in srgb, var(--color-blanco) 42%, transparent);
+  border-radius: 14px;
+  background: var(--pad-fill);
+  color: var(--color-blanco);
+  font-family: var(--font-body);
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.22);
+  transition: transform 0.08s ease, filter 0.1s ease, box-shadow 0.1s ease;
+}
+
+.home-pad:hover {
+  filter: brightness(1.06);
+}
+
+.home-pad.is-hit {
+  transform: scale(0.93);
+  background: var(--pad-fill-hit);
+  border-color: var(--color-amarillo);
+  filter: brightness(1.12);
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.26),
+    0 0 22px color-mix(in srgb, var(--color-brand-yellow) 70%, transparent);
+}
+
+.home-pad__key {
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 3.2vw, 2.5rem);
+  line-height: 1;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+}
+
+.home-pad__label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-shadow: 0 1px 5px rgba(0, 0, 0, 0.65);
+}
+
+.home-demo__hint {
+  margin: 0;
+  text-align: center;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.home-demo__hint strong {
+  color: var(--color-text);
+}
+
+/* ================= DOS CAMINOS ================= */
+.index-page .home-paths {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.15rem;
+}
+
+.home-path {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.5rem 1.6rem;
+  border-radius: 16px;
+  background: var(--color-card);
+  box-shadow: var(--sombra-card);
+}
+
+.home-path--play {
   background: var(--color-surface-green);
 }
 
-.faq-item:nth-of-type(3n + 3) {
-  border-left-color: var(--accent-soft-red);
-  background: var(--color-surface-red);
+.home-path--library {
+  background: var(--color-surface-yellow);
+}
+
+.home-path__head {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.home-path__head i {
+  font-size: 1.25rem;
+  color: var(--color-principal);
+}
+
+.home-path--library .home-path__head i {
+  color: color-mix(in srgb, var(--color-brand-red) 78%, var(--color-brand-dark));
+}
+
+[data-theme="dark"] .home-path--library .home-path__head i {
+  color: var(--color-amarillo);
+}
+
+.home-path h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  color: var(--color-display);
+  text-align: left;
+}
+
+.home-path p {
+  margin: 0;
+  flex: 1;
+  font-size: var(--font-size-sm);
+  line-height: 1.55;
+  color: var(--color-text-muted);
+}
+
+.home-path p strong {
+  color: var(--color-text);
+}
+
+.home-path__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  align-self: flex-start;
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  color: var(--color-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.home-path__link:hover {
+  color: var(--color-principal);
+}
+
+/* ================= CÓMO EMPEZAR ================= */
+.index-page .home-flow {
+  padding: 1.75rem clamp(1.25rem, 3vw, 2.25rem);
+  border-radius: 18px;
+  background: var(--color-card);
+  box-shadow: var(--sombra-card);
+}
+
+.index-page .home-flow h2 {
+  margin: 0 0 1.25rem;
+  font-size: clamp(1.7rem, 3.6vw, 2.2rem);
+  text-align: left;
+}
+
+.home-flow__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.home-flow__step {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.home-flow__step i {
+  font-size: 1.2rem;
+  color: var(--color-principal);
+}
+
+.home-flow__step h3 {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--color-text);
+  text-align: left;
+}
+
+.home-flow__step p {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  line-height: 1.55;
+  color: var(--color-text-muted);
+}
+
+.home-flow__step a {
+  color: var(--color-principal);
+  font-weight: 600;
+}
+
+/* ================= SAMPLER + FAQ ================= */
+.index-page .home-info {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 1.75rem 2.5rem;
+  padding: 1.75rem clamp(1.25rem, 3vw, 2.25rem);
+  border-radius: 18px;
+  background: var(--color-card);
+  box-shadow: var(--sombra-card);
+}
+
+.index-page .home-info h2 {
+  margin: 0 0 0.85rem;
+  font-size: clamp(1.55rem, 3vw, 2rem);
+  text-align: left;
+}
+
+.home-info__about p {
+  margin: 0 0 0.9rem;
+  font-size: var(--font-size-sm);
+  line-height: 1.6;
+  color: var(--color-text-muted);
+}
+
+.home-info__about p:last-child {
+  margin-bottom: 0;
+}
+
+.home-info__about strong {
+  color: var(--color-text);
+}
+
+/* FAQ accordion — limpio, sin barras laterales de color */
+.faq-item {
+  margin-bottom: 0.6rem;
+  padding: 0;
+  background: var(--color-surface);
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--color-brand-dark) 10%, transparent);
+  overflow: hidden;
 }
 
 .faq-item:last-child {
@@ -41,7 +385,7 @@ section h2 {
   cursor: pointer;
   list-style: none;
   color: var(--color-text);
-  font-size: 1.15em;
+  font-size: 0.98rem;
   font-weight: 600;
   font-family: inherit;
   padding: 0.85em 2.5em 0.85em 1em;
@@ -75,12 +419,78 @@ section h2 {
 }
 
 .faq-item summary:focus-visible {
-  outline: 2px solid var(--color-principal);
-  outline-offset: 2px;
+  outline: 3px solid var(--focus-ring);
+  outline-offset: -3px;
 }
 
 .faq-item p {
   margin: 0;
-  padding: 0 1em 1em;
+  padding: 0 1em 0.95em;
+  font-size: var(--font-size-sm);
+  line-height: 1.55;
   color: var(--color-text-muted);
+}
+
+.faq-item a {
+  color: var(--color-principal);
+  font-weight: 600;
+}
+
+/* ================= RESPONSIVE ================= */
+@media (max-width: 900px) {
+  .index-page .home-hero {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  .home-hero__copy {
+    align-items: center;
+    text-align: center;
+  }
+
+  .index-page .home-hero__title {
+    text-align: center;
+  }
+
+  .home-hero__actions {
+    justify-content: center;
+  }
+
+  .index-page .home-info {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 767px) {
+  .index-page .home-main {
+    gap: 1.25rem;
+    padding: 1rem 0 2rem;
+  }
+
+  .index-page .home-paths,
+  .home-flow__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .home-hero__actions {
+    width: 100%;
+  }
+
+  .home-hero__primary,
+  .home-hero__secondary {
+    flex: 1 1 100%;
+  }
+
+  .index-page .home-flow h2,
+  .index-page .home-info h2 {
+    text-align: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-pad,
+  .home-hero__secondary,
+  .faq-item summary::after {
+    transition: none;
+  }
 }

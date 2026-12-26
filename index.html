@@ -28,7 +28,7 @@
   <link rel="icon" href="https://bateriachampetera.com/favicon.ico" type="image/x-icon">
   <link rel="icon" type="image/png" href="https://bateriachampetera.com/favicon.png" sizes="500x500">
 
-  <meta name="description" content="Toca batería champetera y samplea champeta gratis. Personaliza hasta 24 pads, guarda kits, graba tus ritmos y crea loops desde el navegador." />
+  <meta name="description" content="Toca batería champetera y samplea champeta gratis. Personaliza hasta 24 pads, explora 2,956 sonidos reales por pack, guarda kits, graba tus ritmos y descarga en ZIP." />
 
   <meta name="author" content="Wilman Montenegro">
 
@@ -42,7 +42,7 @@
 
   <!-- Open Graph / Social Media -->
   <meta property="og:title" content="Batería Champetera y Sampler Virtual | Toca Champeta Gratis">
-  <meta property="og:description" content="Toca, personaliza y graba ritmos de champeta con pads y samplers desde tu navegador.">
+  <meta property="og:description" content="Toca, personaliza y graba ritmos de champeta con pads y 2,956 samplers reales desde tu navegador.">
   <meta property="og:image" content="https://bateriachampetera.com/images/social.webp">
   <meta property="og:url" content="https://bateriachampetera.com/">
   <meta property="og:type" content="website">
@@ -120,13 +120,13 @@
 
   <!-- CSS -->
   <link rel="stylesheet" href="styles/reset.css">
-    <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/tokens.css">
   <link rel="stylesheet" href="styles/components/nav.css">
   <link rel="stylesheet" href="styles/components/ticker.css">
   <link rel="stylesheet" href="styles/components/whatsapp-fab.css">
   <link rel="stylesheet" href="styles/components/page-loader.css">
   <link rel="stylesheet" href="styles/responsive.css">
-<link rel="stylesheet" href="styles/common.css">
+  <link rel="stylesheet" href="styles/common.css">
   <link rel="stylesheet" href="styles/index.css">
 
   <!-- Font Awesome -->
@@ -202,74 +202,241 @@
   <header>
     <div id="header-container"></div>
   </header>
-  <main>
-    <section class="intro">
-      <h2>Toca batería champetera y samplea desde el navegador</h2>
-      <p>Esta batería virtual de champeta te deja tocar con los pads, el mouse o el teclado físico, sin instalar programas ni crear una cuenta. Puedes elegir una cuadrícula de 9, 12, 16 o 24 pads y asignar a cada uno un sonido del catálogo.</p>
-      <p>Arma tus propios kits, cambia las teclas, crea loops y graba lo que tocas. Los kits se guardan en este navegador; también puedes compartir una configuración mediante un enlace o un código.</p>
-      <p>Además, somos una <a href="contactanos.html">comunidad de champeteros y samplistas en WhatsApp</a>: un espacio para compartir ritmos, sonidos e ideas sobre la batería.</p>
-      <p>¿Buscas un <strong>piano champetero</strong>? Estamos preparando esa vista. Mientras llega, puedes tocar los samplers de champeta con el teclado de tu computador.</p>
-      <p>¿Buscas sonidos sueltos para tus proyectos? En la <a href="biblioteca.html">Biblioteca de sonidos</a> puedes escucharlos por pack y descargarlos uno por uno o en ZIP.</p>
-      <div class="cta-wrap">
-        <a href="virtual.html" class="cta-button">Tocar la batería champetera gratis</a>
+
+  <main class="home-main">
+    <!-- Hero: propuesta directa + mini pad REAL tocable -->
+    <section class="home-hero" aria-labelledby="hero-heading">
+      <div class="home-hero__copy">
+        <h2 id="hero-heading" class="home-hero__title">Toca champeta desde el navegador</h2>
+        <p class="home-hero__lead">
+          Batería virtual y sampler gratis con <strong>2,956 sonidos reales</strong>, respuesta táctil instantánea y una comunidad activa en WhatsApp. Sin instalar nada ni crear cuenta.
+        </p>
+        <div class="home-hero__actions">
+          <a href="virtual.html" class="cta-button home-hero__primary">
+            <i class="fa-solid fa-drum" aria-hidden="true"></i> Tocar la batería
+          </a>
+          <a href="biblioteca.html" class="home-hero__secondary">
+            <i class="fa-solid fa-folder-open" aria-hidden="true"></i> Explorar biblioteca
+          </a>
+        </div>
+        <p class="home-hero__note">
+          Gratis · Funciona en PC y celular · También funciona en iPhone en modo silencio
+        </p>
+      </div>
+
+      <div class="home-demo" aria-label="Prueba rápida con 4 sonidos reales">
+        <div class="home-demo__grid">
+          <button type="button" class="home-pad" data-sample="SKTAC.WAV" data-code="KeyQ">
+            <span class="home-pad__key">Q</span>
+            <span class="home-pad__label">Golpe SK5</span>
+          </button>
+          <button type="button" class="home-pad" data-sample="Pitico.wav" data-code="KeyW">
+            <span class="home-pad__key">W</span>
+            <span class="home-pad__label">Pitico</span>
+          </button>
+          <button type="button" class="home-pad" data-sample="Lazer.wav" data-code="KeyA">
+            <span class="home-pad__key">A</span>
+            <span class="home-pad__label">Láser</span>
+          </button>
+          <button type="button" class="home-pad" data-sample="perro bajo.WAV" data-code="KeyS">
+            <span class="home-pad__key">S</span>
+            <span class="home-pad__label">Perro SK5</span>
+          </button>
+        </div>
+        <p class="home-demo__hint">
+          Toca un cuadro o pulsa <strong>Q, W, A, S</strong> — sonidos reales del catálogo.
+        </p>
       </div>
     </section>
 
-    <section class="about-champeta">
-      <h2>¿Qué es un sampler de champeta?</h2>
-      <p>Un sampler es un sonido que se dispara al tocar un pad. En la batería puedes combinar golpes, voces y efectos del catálogo para armar un kit con el carácter que buscas.</p>
-      <p>Entra en <strong>Editar → Sonido</strong> para recorrer las carpetas, escuchar un sonido y asignarlo al pad. En <strong>Editar → Tecla</strong> puedes cambiar el atajo del teclado. Cuando termines, pulsa <strong>Listo</strong> para volver a tocar.</p>
+    <!-- Dos caminos claros: Instrumento vs Biblioteca -->
+    <section class="home-paths" aria-label="Qué puedes hacer">
+      <article class="home-path home-path--play">
+        <div class="home-path__head">
+          <i class="fa-solid fa-sliders" aria-hidden="true"></i>
+          <h3>Batería y pads (hasta 24)</h3>
+        </div>
+        <p>Elige cuadrícula de 9, 12, 16 o 24 pads. Cambia sonidos y teclas, activa redoble, arma loops, graba tu ritmo y comparte tu kit por WhatsApp con un enlace.</p>
+        <a href="virtual.html" class="home-path__link">Abrir batería virtual <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+      </article>
+
+      <article class="home-path home-path--library">
+        <div class="home-path__head">
+          <i class="fa-solid fa-file-zipper" aria-hidden="true"></i>
+          <h3>Biblioteca de sonidos</h3>
+        </div>
+        <p>Los 2,956 samplers organizados por pestañas y packs (<strong>PIANO SK5</strong>, DD14, DD07, Timbales, voces y más). Escucha en un toque y baja uno suelto o varios en ZIP.</p>
+        <a href="biblioteca.html" class="home-path__link">Ir a la biblioteca <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+      </article>
     </section>
-    <section class="how-to">
-      <h2>Cómo tocar y samplear champeta</h2>
-      <ul>
-        <li><a href="virtual.html">Abre la batería</a> y elige cuántos pads quieres usar.</li>
-        <li>Toca los pads con el mouse, la pantalla táctil o las teclas que aparecen sobre ellos.</li>
-        <li>Usa <strong>Editar</strong> para cambiar sonidos y teclas; guarda distintas combinaciones como kits.</li>
-        <li>Activa <strong>Crear loop</strong> para repetir una secuencia o <strong>Grabar audio</strong> para guardar tu interpretación.</li>
-        <li>Ajusta el volumen y la velocidad del sampler según el ritmo que quieras practicar.</li>
-      </ul>
-      <p>En celular puedes tocar los pads con los dedos. En computador aprovechas las teclas físicas y las opciones de grabación del navegador.</p>
+
+    <!-- Cómo empezar: tres columnas limpias sin numeración artificial -->
+    <section class="home-flow" aria-labelledby="how-heading">
+      <h2 id="how-heading">Cómo empezar en segundos</h2>
+      <div class="home-flow__grid">
+        <div class="home-flow__step">
+          <i class="fa-solid fa-hand-pointer" aria-hidden="true"></i>
+          <h3>Toca al instante</h3>
+          <p>Usa el dedo en celular, el mouse o las letras del teclado físico. El audio responde directo sin retrasos innecesarios.</p>
+        </div>
+        <div class="home-flow__step">
+          <i class="fa-solid fa-keyboard" aria-hidden="true"></i>
+          <h3>Arma tu kit</h3>
+          <p>Pulsa <strong>Editar</strong> en cualquier pad para cambiar su sonido o su tecla. Todo se guarda en este navegador.</p>
+        </div>
+        <div class="home-flow__step">
+          <i class="fa-solid fa-record-vinyl" aria-hidden="true"></i>
+          <h3>Graba y comparte</h3>
+          <p>Activa <strong>Crear loop</strong>, graba lo que tocas o súmate a la <a href="contactanos.html">comunidad de champeteros en WhatsApp</a>.</p>
+        </div>
+      </div>
     </section>
-    <section class="faq" aria-labelledby="faq-heading">
-      <h2 id="faq-heading">Preguntas frecuentes sobre la batería champetera</h2>
-      <details class="faq-item" name="faq">
-        <summary>¿La batería champetera es gratis?</summary>
-        <p>Sí. Puedes tocar la batería de champeta en línea sin pagar, instalar nada ni crear una cuenta.</p>
-      </details>
-      <details class="faq-item" name="faq">
-        <summary>¿Cómo toco los samplers con el teclado?</summary>
-        <p>Abre la batería y pulsa las letras que aparecen en cada pad. Puedes cambiar una tecla desde <strong>Editar → Tecla</strong>.</p>
-      </details>
-      <details class="faq-item" name="faq">
-        <summary>¿Puedo cambiar los sonidos de los pads?</summary>
-        <p>Sí. Entra en <strong>Editar → Sonido</strong>, elige un sampler del catálogo y guárdalo en el pad que quieras.</p>
-      </details>
-      <details class="faq-item" name="faq">
-        <summary>¿Mis kits se guardan si cierro la página?</summary>
-        <p>Sí, se guardan en este navegador. Para llevar una configuración a otro dispositivo, usa la opción de compartir o exportar del kit.</p>
-      </details>
-      <details class="faq-item" name="faq">
-        <summary>¿Ya puedo tocar el piano champetero?</summary>
-        <p>La vista de piano de champeta está en desarrollo. Hoy puedes tocar los samplers con los pads o las teclas del computador.</p>
-      </details>
-      <details class="faq-item" name="faq">
-        <summary>¿Funciona la batería de champeta en celular?</summary>
-        <p>Sí. Puedes tocar con los dedos. Si usas computador, también tendrás los atajos del teclado físico para tocar con más precisión.</p>
-      </details>
+
+    <!-- Editorial limpio: sampler + FAQ lado a lado en desktop -->
+    <section class="home-info" aria-labelledby="faq-heading">
+      <div class="home-info__about">
+        <h2>¿Qué es un sampler de champeta?</h2>
+        <p>Un sampler es un sonido real que se dispara al tocar un pad. En la batería puedes combinar golpes, voces y efectos del catálogo para armar un kit con el carácter de picó que buscas.</p>
+        <p>Entra en <strong>Editar → Sonido</strong> para recorrer el catálogo, escuchar cada archivo y asignarlo al pad. En <strong>Editar → Tecla</strong> cambias el atajo del teclado y vuelves a tocar con <strong>Listo</strong>.</p>
+        <p>¿Buscas un <strong>piano champetero</strong>? Ya sumamos las 230 notas del Casio SK-5 en la biblioteca mientras preparamos la vista de teclado.</p>
+      </div>
+
+      <div class="home-info__faq">
+        <h2 id="faq-heading">Preguntas frecuentes</h2>
+        <details class="faq-item" name="faq">
+          <summary>¿La batería champetera es gratis?</summary>
+          <p>Sí. Puedes tocar en línea sin pagar, instalar nada ni crear una cuenta.</p>
+        </details>
+        <details class="faq-item" name="faq">
+          <summary>¿Cómo toco los samplers con el teclado?</summary>
+          <p>Abre la batería y pulsa las letras que aparecen en cada pad. Puedes cambiar una tecla desde <strong>Editar → Tecla</strong>.</p>
+        </details>
+        <details class="faq-item" name="faq">
+          <summary>¿Puedo descargar los sonidos sueltos o en ZIP?</summary>
+          <p>Sí. Entra a la <a href="biblioteca.html">Biblioteca de sonidos</a>, escucha por pack y descarga uno suelto o selecciona varios para bajarlos en un ZIP.</p>
+        </details>
+        <details class="faq-item" name="faq">
+          <summary>¿Mis kits se guardan si cierro la página?</summary>
+          <p>Sí, se guardan en este navegador. Para llevar una configuración a otro dispositivo, usa la opción de compartir o exportar del kit.</p>
+        </details>
+        <details class="faq-item" name="faq">
+          <summary>¿Funciona en celular y iPhone?</summary>
+          <p>Sí. Toca con los dedos desde el celular — incluye ajuste de audio para iPhone incluso cuando está en modo silencio.</p>
+        </details>
+        <details class="faq-item" name="faq">
+          <summary>¿Ya puedo tocar el piano champetero?</summary>
+          <p>La vista de piano está en desarrollo. Hoy ya puedes usar los 8 bancos de notas del Casio SK-5 desde los pads y descargarlos en la biblioteca.</p>
+        </details>
+      </div>
     </section>
   </main>
 
   <footer>
-    
     <p id="footer-year">© Batería Champetera Virtual <span id="year-footer"></span>. Todos los derechos reservados. v.2.0</p>
   </footer>
+
   <script type="module">
     import { initSiteChrome, setYearFooter, setLoaderProgress, releasePageLoader } from './js/common.js';
+    import { samplerUrl } from './js/sampler-path.js';
+
+    function initHeroDemoPads() {
+      const buttons = [...document.querySelectorAll('.home-pad[data-sample]')];
+      if (!buttons.length) return;
+
+      let audioCtx = null;
+      const cache = new Map();
+      const loading = new Map();
+      const byCode = new Map();
+
+      const ensureCtx = () => {
+        try {
+          if (navigator.audioSession && navigator.audioSession.type !== 'playback') {
+            navigator.audioSession.type = 'playback';
+          }
+        } catch { /* ignore */ }
+        if (!audioCtx) {
+          const Ctor = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new Ctor({ latencyHint: 'interactive' });
+        }
+        if (audioCtx.state !== 'running') void audioCtx.resume();
+        return audioCtx;
+      };
+
+      const loadSample = (name) => {
+        if (cache.has(name)) return Promise.resolve(cache.get(name));
+        if (loading.has(name)) return loading.get(name);
+        const p = fetch(samplerUrl(name))
+          .then((r) => (r.ok ? r.arrayBuffer() : null))
+          .then((ab) => (ab ? ensureCtx().decodeAudioData(ab.slice(0)) : null))
+          .then((buf) => {
+            if (buf) cache.set(name, buf);
+            return buf;
+          })
+          .catch(() => null)
+          .finally(() => loading.delete(name));
+        loading.set(name, p);
+        return p;
+      };
+
+      const playPad = (btn) => {
+        const name = btn.dataset.sample;
+        if (!name) return;
+        const ctx = ensureCtx();
+        const buf = cache.get(name);
+        if (buf) {
+          const src = ctx.createBufferSource();
+          src.buffer = buf;
+          src.connect(ctx.destination);
+          src.start(0);
+        } else {
+          void loadSample(name).then((loaded) => {
+            if (!loaded) return;
+            const src = ctx.createBufferSource();
+            src.buffer = loaded;
+            src.connect(ctx.destination);
+            src.start(0);
+          });
+        }
+        if (btn._t) clearTimeout(btn._t);
+        btn.classList.remove('is-hit');
+        requestAnimationFrame(() => {
+          btn.classList.add('is-hit');
+          btn._t = setTimeout(() => btn.classList.remove('is-hit'), 180);
+        });
+      };
+
+      buttons.forEach((btn) => {
+        const code = btn.dataset.code;
+        if (code) byCode.set(code, btn);
+
+        btn.addEventListener('touchstart', (e) => {
+          playPad(btn);
+          e.preventDefault();
+        }, { passive: false });
+
+        btn.addEventListener('pointerdown', (e) => {
+          if (e.pointerType === 'touch' || e.button !== 0) return;
+          playPad(btn);
+        });
+
+        // Preload on first hover/focus so click is instant without wasting idle bandwidth
+        btn.addEventListener('pointerenter', () => { void loadSample(btn.dataset.sample); }, { once: true });
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+        const t = e.target;
+        if (t instanceof Element && t.closest('input, textarea, select')) return;
+        const btn = byCode.get(e.code);
+        if (btn) playPad(btn);
+      });
+    }
+
     document.addEventListener('DOMContentLoaded', async () => {
       setLoaderProgress(20);
       await initSiteChrome();
       setYearFooter();
+      initHeroDemoPads();
       setLoaderProgress(80);
       releasePageLoader();
     });
