@@ -12,6 +12,7 @@ import { initAudioBus, connectHitToOutput } from './audio-bus.js';
 import { WHATSAPP_COMMUNITY_URL } from './site-config.js';
 
 const SIN_PACK = 'Sin pack clasificado';
+const ALL_PACKS = '__ALL__';
 const PAGE_SIZE = 150;
 const LARGE_SELECTION = 120;
 const WA_GATE_STORAGE_KEY = 'pianoChampeteroLibraryWaGate';
@@ -242,6 +243,7 @@ const state = {
   packs: [], // [{ name, files: [{ path, name, clean, ext, pack }] }]
   packOfPath: new Map(),
   query: '',
+  activePack: ALL_PACKS,
   selected: new Set(),
   playingPath: '',
   shownByPack: new Map(), // pack -> archivos visibles según filtro actual
@@ -412,6 +414,52 @@ function renderPackFiles(pack, files, listEl) {
   state.observers.push(observer);
 }
 
+function filterPackFiles(pack, q) {
+  if (!q) return pack.files;
+  const packMatches = foldText(pack.name).includes(q);
+  return packMatches
+    ? pack.files
+    : pack.files.filter((f) => foldText(f.name).includes(q) || foldText(f.path).includes(q));
+}
+
+function renderTabs(matchedByPack, totalAll) {
+  const tabsEl = document.getElementById('library-tabs');
+  if (!tabsEl) return;
+  const frag = document.createDocumentFragment();
+
+  const makeTab = (value, label, count) => {
+    const btn = document.createElement('button');
+    const isActive = state.activePack === value;
+    btn.type = 'button';
+    btn.className = 'library-tab'
+      + (isActive ? ' is-active' : '')
+      + (value !== ALL_PACKS && count === 0 ? ' is-empty' : '');
+    btn.dataset.pack = value;
+    btn.setAttribute('role', 'tab');
+    btn.setAttribute('aria-selected', String(isActive));
+
+    const nameSpan = document.createElement('span');
+    nameSpan.className = 'library-tab-label';
+    nameSpan.textContent = label;
+
+    const countSpan = document.createElement('span');
+    countSpan.className = 'library-tab-count';
+    countSpan.textContent = count.toLocaleString('es-419');
+
+    btn.append(nameSpan, countSpan);
+    return btn;
+  };
+
+  frag.appendChild(makeTab(ALL_PACKS, 'Todos', totalAll));
+  for (const pack of state.packs) {
+    const files = matchedByPack.get(pack.name) || [];
+    frag.appendChild(makeTab(pack.name, pack.name, files.length));
+  }
+
+  tabsEl.innerHTML = '';
+  tabsEl.appendChild(frag);
+}
+
 function renderPacks() {
   const container = document.getElementById('library-packs');
   const emptyEl = document.getElementById('library-empty');
@@ -422,21 +470,34 @@ function renderPacks() {
   container.innerHTML = '';
   state.shownByPack = new Map();
 
-  const q = foldText(state.query.trim());
-  let totalShown = 0;
+  const rawQuery = state.query.trim();
+  const q = foldText(rawQuery);
+  const matchedByPack = new Map();
+  let totalAll = 0;
+
   for (const pack of state.packs) {
-    let files = pack.files;
-    if (q) {
-      const packMatches = foldText(pack.name).includes(q);
-      files = packMatches ? pack.files : pack.files.filter(
-        (f) => foldText(f.name).includes(q) || foldText(f.path).includes(q));
-    }
+    const files = filterPackFiles(pack, q);
+    matchedByPack.set(pack.name, files);
+    totalAll += files.length;
+  }
+
+  renderTabs(matchedByPack, totalAll);
+
+  const isSingleTab = state.activePack !== ALL_PACKS;
+  const shouldStartOpen = isSingleTab || Boolean(q);
+
+  let totalShown = 0;
+  let visiblePacks = 0;
+  for (const pack of state.packs) {
+    if (isSingleTab && pack.name !== state.activePack) continue;
+    const files = matchedByPack.get(pack.name) || [];
     if (!files.length) continue;
     totalShown += files.length;
+    visiblePacks++;
     state.shownByPack.set(pack.name, files);
 
     const section = document.createElement('section');
-    section.className = 'library-pack';
+    section.className = 'library-pack' + (shouldStartOpen ? '' : ' is-collapsed');
     section.dataset.pack = pack.name;
 
     const head = document.createElement('div');
@@ -445,16 +506,16 @@ function renderPacks() {
     const toggle = document.createElement('button');
     toggle.type = 'button';
     toggle.className = 'library-pack-toggle';
-    toggle.setAttribute('aria-expanded', 'true');
+    toggle.setAttribute('aria-expanded', String(shouldStartOpen));
     const folderIcon = document.createElement('i');
-    folderIcon.className = 'fa-solid fa-folder-open';
+    folderIcon.className = shouldStartOpen ? 'fa-solid fa-folder-open' : 'fa-solid fa-folder';
     folderIcon.setAttribute('aria-hidden', 'true');
     const title = document.createElement('span');
     title.className = 'library-pack-title';
     title.textContent = pack.name;
     const badge = document.createElement('span');
     badge.className = 'library-pack-count';
-    badge.textContent = String(files.length);
+    badge.textContent = files.length.toLocaleString('es-419');
     toggle.append(folderIcon, title, badge);
 
     const selectAll = document.createElement('label');
@@ -464,14 +525,20 @@ function renderPacks() {
     selectAllInput.className = 'library-pack-select-input';
     selectAllInput.checked = files.every((f) => state.selected.has(f.path));
     const selectAllText = document.createElement('span');
-    selectAllText.textContent = 'Seleccionar visibles';
+    selectAllText.textContent = 'Seleccionar pack';
     selectAll.append(selectAllInput, selectAllText);
 
     head.append(toggle, selectAll);
 
     const list = document.createElement('ul');
     list.className = 'library-list';
-    renderPackFiles(pack, files, list);
+    list.hidden = !shouldStartOpen;
+    if (shouldStartOpen) {
+      renderPackFiles(pack, files, list);
+    } else {
+      // Lazy render rows only when user expands this collapsed pack
+      list.dataset.lazy = '1';
+    }
 
     section.append(head, list);
     container.appendChild(section);
@@ -479,9 +546,15 @@ function renderPacks() {
 
   if (emptyEl) emptyEl.hidden = totalShown > 0;
   if (countEl) {
-    countEl.textContent = state.query.trim()
-      ? `${totalShown} ${totalShown === 1 ? 'sonido' : 'sonidos'} para “${state.query.trim()}”`
-      : `${totalShown} sonidos en ${state.packs.filter((p) => state.shownByPack.has(p.name)).length} packs`;
+    if (isSingleTab) {
+      countEl.textContent = rawQuery
+        ? `${totalShown} ${totalShown === 1 ? 'sonido' : 'sonidos'} en ${state.activePack} para “${rawQuery}”`
+        : `${totalShown.toLocaleString('es-419')} sonidos en ${state.activePack}`;
+    } else {
+      countEl.textContent = rawQuery
+        ? `${totalShown} ${totalShown === 1 ? 'sonido' : 'sonidos'} para “${rawQuery}”`
+        : `${totalShown.toLocaleString('es-419')} sonidos en ${visiblePacks} packs — elige una pestaña o abre un pack`;
+    }
   }
 }
 
@@ -561,6 +634,16 @@ function initEvents() {
     }, 120);
   });
 
+  const tabsEl = document.getElementById('library-tabs');
+  tabsEl?.addEventListener('click', (e) => {
+    const tab = e.target instanceof Element ? e.target.closest('.library-tab') : null;
+    if (!(tab instanceof HTMLElement)) return;
+    const nextPack = tab.dataset.pack || ALL_PACKS;
+    if (nextPack === state.activePack) return;
+    state.activePack = nextPack;
+    renderPacks();
+  });
+
   const packsEl = document.getElementById('library-packs');
   packsEl?.addEventListener('click', (e) => {
     const target = e.target instanceof Element ? e.target : null;
@@ -585,7 +668,14 @@ function initEvents() {
       const list = section?.querySelector('.library-list');
       if (!list) return;
       const open = toggle.getAttribute('aria-expanded') !== 'true';
+      if (open && list.dataset.lazy === '1') {
+        const packName = section?.dataset.pack || '';
+        const files = state.shownByPack.get(packName) || [];
+        renderPackFiles({ name: packName }, files, list);
+        delete list.dataset.lazy;
+      }
       toggle.setAttribute('aria-expanded', String(open));
+      section?.classList.toggle('is-collapsed', !open);
       list.hidden = !open;
       const icon = toggle.querySelector('i');
       if (icon) icon.className = open ? 'fa-solid fa-folder-open' : 'fa-solid fa-folder';
