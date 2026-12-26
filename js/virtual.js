@@ -5,6 +5,7 @@ import {
   AUDIO_UI,
   NAV_MOBILE_MAX_PX,
   BREAKPOINT_DESKTOP_MIN_PX,
+  WHATSAPP_COMMUNITY_URL,
 } from './site-config.js';
 import { PAD_GRID_CONFIGS as gridConfigs, PAD_GRID_SIZE_ORDER } from './pad-grid-config.js';
 import { initModal, isModalOpen } from './modal-utils.js';
@@ -1718,13 +1719,13 @@ let padsLayoutSettle = 0;
 /** Size math only — gap/gridPad come from tokens.css via readPadGutterVars(). */
 const PAD_LAYOUT_BY_TIER = {
   mobile: {
-    sideInset: 16,
-    topInset: 6,
+    sideInset: 12,
+    topInset: 4,
     // No low artificial cap — padSquareSize already fits avail box (keeps ~safe margins).
     maxCap: 168,
     minPad: 44,
-    volFloor: 72,
-    volExtra: 12,
+    volFloor: 64,
+    volExtra: 8,
     sizeScale: 1,
     pickLayout: true,
   },
@@ -2481,6 +2482,11 @@ document.addEventListener('DOMContentLoaded', async () => {
   const navVirtual = document.getElementById('nav-virtual');
   if (navVirtual) navVirtual.classList.add('active');
   setYearFooter();
+  const communityLink = document.getElementById('community-whatsapp-btn');
+  if (communityLink && WHATSAPP_COMMUNITY_URL) {
+    communityLink.href = WHATSAPP_COMMUNITY_URL;
+    communityLink.hidden = false;
+  }
   resumeOnUserGesture();
 
   if (!isMainPage) {
