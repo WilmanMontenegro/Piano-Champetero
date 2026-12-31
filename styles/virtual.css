@@ -334,7 +334,8 @@ main {
 }
 
 .modal-edit .modal-content {
-  background: var(--color-blanco);
+  background: var(--color-card);
+  color: var(--color-text);
   border-radius: var(--borde-radius-grande);
   box-shadow: var(--sombra-card);
   padding: 2em 2em 1.5em;
@@ -825,7 +826,7 @@ main {
   padding: 0.45rem 0.55rem 0.5rem;
   border-radius: var(--borde-radius);
   background: rgba(20, 12, 8, 0.45);
-  border: 1px solid color-mix(in srgb, var(--color-brand-yellow) 22%, transparent);
+  border: none;
 }
 
 .session-recordings-header {
@@ -946,7 +947,7 @@ main {
   padding: 0.45rem 0.55rem 0.5rem;
   border-radius: var(--borde-radius);
   background: rgba(20, 12, 8, 0.45);
-  border: 1px solid var(--color-tint-green);
+  border: none;
 }
 
 .pattern-loops-title {
@@ -1048,7 +1049,7 @@ ul.sampler-list::-webkit-scrollbar-thumb:hover {
 
 /* Separador tenue: la lista larga se lee como una sola columna */
 .sampler-item + .sampler-item {
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-gris-medio) 55%, transparent);
+  box-shadow: none;
 }
 
 .sampler-item.selected + .sampler-item,
@@ -1063,17 +1064,119 @@ ul.sampler-list::-webkit-scrollbar-thumb:hover {
   margin-bottom: 0.85rem;
 }
 
+.sampler-folder-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.25rem 0.4rem;
+  border-radius: var(--borde-radius);
+  background: color-mix(in srgb, var(--color-principal) 10%, transparent);
+}
+
+.sampler-folder-bar[hidden] {
+  display: none;
+}
+
+.sampler-back-btn {
+  appearance: none;
+  border: none;
+  background: color-mix(in srgb, var(--color-text) 10%, transparent);
+  color: var(--color-text);
+  border-radius: 6px;
+  padding: 0.25em 0.6em;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  flex-shrink: 0;
+  transition: background 0.14s ease;
+}
+
+.sampler-back-btn:hover {
+  background: var(--color-tint-green);
+}
+
+.sampler-folder-current {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--color-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+}
+
+.sampler-folder-item {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.55em 0.8em;
+  border-radius: var(--borde-radius);
+  cursor: pointer;
+  font-size: var(--font-size-sm);
+  color: var(--color-text);
+  background: color-mix(in srgb, var(--color-text) 5%, transparent);
+  margin-bottom: 0.22rem;
+  transition: background 0.12s ease;
+}
+
+.sampler-folder-item:hover {
+  background: var(--color-tint-green);
+}
+
+.sampler-folder-item--current {
+  background: color-mix(in srgb, var(--color-principal) 18%, transparent);
+}
+
+.sampler-folder-icon {
+  color: var(--palette-yellow);
+  flex-shrink: 0;
+  font-size: 0.95em;
+}
+
+.sampler-folder-name {
+  flex: 1;
+  min-width: 0;
+  font-weight: 700;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sampler-folder-count {
+  flex-shrink: 0;
+  padding: 0.08em 0.45em;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-text) 10%, transparent);
+  font-size: 0.72rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.82;
+}
+
+.sampler-folder-chev {
+  flex-shrink: 0;
+  font-size: 0.72rem;
+  opacity: 0.55;
+}
+
 .sampler-search {
   width: 100%;
   box-sizing: border-box;
   padding: 0.5em 0.7em;
-  border: 2px solid var(--color-gris-medio);
+  border: none;
   border-radius: var(--borde-radius);
   font-family: inherit;
   font-size: var(--font-size-sm);
-  color: var(--color-marron);
-  background: var(--color-card);
-  transition: border-color 0.12s ease;
+  color: var(--color-text);
+  background: color-mix(in srgb, var(--color-text) 8%, transparent);
+  transition: background 0.12s ease;
 }
 
 .sampler-search::placeholder {
@@ -1636,7 +1739,7 @@ ul.sampler-list::-webkit-scrollbar-thumb:hover {
   box-sizing: border-box;
   border-radius: 10px;
   background: color-mix(in srgb, var(--chrome-bar-bg) 60%, transparent);
-  border: 1px solid color-mix(in srgb, var(--palette-yellow) 18%, transparent);
+  border: none;
 }
 
 .controls-bar--overflow.controls-bar--more-open {
@@ -1891,23 +1994,24 @@ ul.sampler-list::-webkit-scrollbar-thumb:hover {
 }
 
 .edit-mode-hint {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  flex-wrap: wrap;
-  gap: 0.35em 0.5em;
-  margin: 0.35rem auto 0.5rem;
-  padding: 0.55em 1em;
-  max-width: min(640px, 96vw);
+  flex-wrap: nowrap;
+  gap: 0.35em;
+  margin: 0.1rem auto 0.15rem;
+  padding: 0.16rem 0.65rem;
+  max-width: min(520px, 96vw);
   text-align: center;
-  font-size: 0.88rem;
+  font-size: 0.76rem;
   font-weight: 600;
   color: var(--color-marron);
-  background: var(--color-surface-yellow);
-  border: 2px solid color-mix(in srgb, var(--color-brand-yellow) 70%, transparent);
-  border-radius: var(--borde-radius);
-  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.12);
-  line-height: 1.35;
+  background: color-mix(in srgb, var(--palette-yellow) 16%, transparent);
+  border: none;
+  border-radius: 999px;
+  box-shadow: none;
+  line-height: 1.2;
+  white-space: nowrap;
 }
 
 .edit-mode-hint[hidden] {
@@ -2140,7 +2244,7 @@ ul.sampler-list::-webkit-scrollbar-thumb:hover {
   --pad-glow: var(--pad-glow-idle);
   aspect-ratio: 1 / 1;
   background: var(--pad-fill);
-  border: 1.5px solid var(--pad-border);
+  border: none;
   border-radius: var(--pad-item-radius);
   display: flex;
   flex-direction: column;
@@ -2426,14 +2530,27 @@ ul.sampler-list::-webkit-scrollbar-thumb:hover {
   --viz-bar-start: var(--color-principal);
   --viz-bar-end: var(--color-secundario);
   --viz-glow: color-mix(in srgb, var(--color-brand-yellow) 40%, transparent);
+  --viz-hue: 295;
   width: min(720px, 100%);
   margin: 0.75em 0 1.1em;
   padding: 0.85em 1em 1em;
   border-radius: var(--borde-radius-grande);
   background: rgba(20, 12, 8, 0.55);
   backdrop-filter: blur(8px);
-  border: 1px solid color-mix(in srgb, var(--color-brand-yellow) 25%, transparent);
+  border: none;
   box-shadow: 0 4px 24px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  contain: paint style;
+  transition: box-shadow 0.35s linear;
+}
+
+.audio-viz-panel--xp {
+  background: rgba(8, 5, 16, 0.92);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: none;
+  box-shadow:
+    0 6px 26px rgba(0, 0, 0, 0.38),
+    0 0 20px hsla(var(--viz-hue), 100%, 58%, 0.18);
 }
 
 .audio-viz-header {
@@ -2465,20 +2582,150 @@ ul.sampler-list::-webkit-scrollbar-thumb:hover {
   color: var(--color-blanco);
 }
 
-.audio-viz-canvas {
-  display: block;
-  width: 100%;
-  height: clamp(88px, 14vw, 128px);
-  border-radius: var(--borde-radius);
-  background: rgba(0, 0, 0, 0.35);
+.audio-viz-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  flex-shrink: 0;
 }
 
-.audio-viz-panel--off .audio-viz-canvas {
+.audio-viz-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  min-height: 30px;
+  padding: 0.25em 0.45em;
+  font-size: 0.78em;
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--color-footer);
+  border: none;
+}
+
+.audio-viz-icon-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.audio-viz-stage {
+  position: relative;
+  width: 100%;
+  height: clamp(140px, 22vh, 210px);
+  border-radius: var(--borde-radius);
+  overflow: hidden;
+  background: #06040c;
+}
+
+.audio-viz-stage > .audio-viz-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #06040c;
+}
+
+.audio-viz-canvas.hidden {
+  display: none !important;
+}
+
+.audio-viz-switcher {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.45rem;
+}
+
+.audio-viz-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  min-height: 30px;
+  padding: 0.22em 0.5em;
+  font-size: 0.76rem;
+  background: rgba(255, 255, 255, 0.09);
+  color: var(--color-footer);
+  border: none;
+}
+
+.audio-viz-nav-btn:hover {
+  background: hsla(var(--viz-hue), 95%, 60%, 0.24);
+}
+
+.audio-viz-preset-label {
+  appearance: none;
+  border: none;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--color-footer);
+  border-radius: var(--borde-radius);
+  padding: 0.28em 0.55em;
+  min-height: 30px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  text-align: center;
+  transition: background 0.2s ease;
+}
+
+.audio-viz-preset-label:hover {
+  background: hsla(var(--viz-hue), 95%, 58%, 0.22);
+}
+
+.audio-viz-panel--off .audio-viz-stage,
+.audio-viz-panel--off .audio-viz-canvas,
+.audio-viz-panel--off .audio-viz-switcher {
   display: none;
 }
 
 .audio-viz-panel--off {
   padding-bottom: 0.85em;
+}
+
+/* Modo Show — visualizador expandido mientras sigues tocando con el teclado */
+body.viz-show-open {
+  overflow: hidden;
+}
+
+.virtual-page .audio-viz-panel.audio-viz-panel--expanded {
+  position: fixed;
+  inset: clamp(0.75rem, 3vw, 2rem);
+  z-index: 1200;
+  align-self: stretch;
+  width: auto;
+  max-width: none;
+  height: calc(100dvh - 2 * clamp(0.75rem, 3vw, 2rem));
+  max-height: none;
+  margin: 0;
+  padding: 0.75rem 0.9rem 0.8rem;
+  display: flex;
+  flex-direction: column;
+  background: rgba(5, 3, 12, 0.96);
+  border: none;
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.75), 0 0 38px hsla(var(--viz-hue), 100%, 55%, 0.28);
+}
+
+.virtual-page .audio-viz-panel.audio-viz-panel--expanded .audio-viz-header {
+  padding-right: 0;
+}
+
+.virtual-page .audio-viz-panel.audio-viz-panel--expanded .audio-viz-stage {
+  flex: 1 1 0%;
+  width: 100%;
+  height: 0;
+  aspect-ratio: auto;
+  min-height: 0;
+  max-height: none;
+}
+
+.virtual-page .audio-viz-panel.audio-viz-panel--expanded .audio-viz-switcher {
+  max-width: 420px;
+  width: 100%;
+  margin: 0.6rem auto 0;
 }
 
 /* =====================================================
@@ -2704,7 +2951,7 @@ ul.sampler-list::-webkit-scrollbar-thumb:hover {
 }
 
 .virtual-page .controls-bar {
-  padding: 0.25rem 0.35rem;
+  padding: 0.12rem 0.25rem;
   gap: 6px;
   row-gap: 6px;
   flex-shrink: 0;
@@ -2794,8 +3041,8 @@ ul.sampler-list::-webkit-scrollbar-thumb:hover {
   font-size: 0.85rem;
 }
 
-.virtual-page .audio-viz-canvas {
-  height: clamp(48px, 8.5vh, 68px);
+.virtual-page .audio-viz-stage {
+  height: clamp(140px, 22vh, 210px);
 }
 
 .virtual-page .audio-viz-panel--off {
@@ -2865,8 +3112,8 @@ ul.sampler-list::-webkit-scrollbar-thumb:hover {
 
 /* Pantallas bajas — solo batería/viz chrome; NO es tier de pads/play */
 @media (max-height: 860px) {
-  .virtual-page .audio-viz-canvas {
-    height: 44px;
+  .virtual-page .audio-viz-stage {
+    height: clamp(120px, 20vh, 180px);
   }
 
   .virtual-page .battery {
@@ -2990,7 +3237,7 @@ ul.sampler-list::-webkit-scrollbar-thumb:hover {
     gap: 0.45rem;
     border-radius: 14px;
     background: color-mix(in srgb, var(--palette-night-card) 82%, transparent);
-    border: 1px solid color-mix(in srgb, var(--palette-cream) 28%, transparent);
+    border: none;
     box-shadow: 0 10px 26px rgba(0, 0, 0, 0.26);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
@@ -3189,8 +3436,20 @@ ul.sampler-list::-webkit-scrollbar-thumb:hover {
     font-size: 0.74rem;
   }
 
-  .virtual-page .audio-viz-canvas {
-    height: 36px;
+  .virtual-page .audio-viz-stage {
+    height: clamp(96px, 16.5dvh, 132px);
+  }
+
+  .virtual-page .audio-viz-switcher {
+    margin-top: 0.25rem;
+    gap: 0.3rem;
+  }
+
+  .virtual-page .audio-viz-nav-btn,
+  .virtual-page .audio-viz-preset-label,
+  .virtual-page .audio-viz-icon-btn {
+    min-height: 30px;
+    font-size: 0.72rem;
   }
 
   .virtual-page .audio-viz-panel--off {
@@ -3201,7 +3460,9 @@ ul.sampler-list::-webkit-scrollbar-thumb:hover {
     margin-bottom: 0;
   }
 
-  .virtual-page .audio-viz-panel--off .audio-viz-canvas {
+  .virtual-page .audio-viz-panel--off .audio-viz-stage,
+  .virtual-page .audio-viz-panel--off .audio-viz-canvas,
+  .virtual-page .audio-viz-panel--off .audio-viz-switcher {
     display: none;
   }
 
@@ -3209,7 +3470,7 @@ ul.sampler-list::-webkit-scrollbar-thumb:hover {
   .virtual-page .kit-play-stage {
     order: 1;
     width: 100%;
-    padding-bottom: 0.15rem;
+    padding-bottom: 0;
     flex: 1 1 auto;
     min-height: 0;
   }
@@ -3226,7 +3487,7 @@ ul.sampler-list::-webkit-scrollbar-thumb:hover {
     width: calc(100% - 0.85rem);
     max-width: 440px;
     margin: 0.15rem auto 0;
-    padding: 0.3rem 0.75rem 0.2rem;
+    padding: 0.2rem 0.35rem 0.15rem;
     gap: 0 0.75rem;
     flex-direction: initial;
     flex-wrap: initial;
@@ -3234,25 +3495,12 @@ ul.sampler-list::-webkit-scrollbar-thumb:hover {
     align-items: end;
     align-content: initial;
     box-sizing: border-box;
-    border-radius: 12px;
-    background: color-mix(in srgb, var(--palette-night-card) 72%, transparent);
+    border-radius: 0;
+    background: transparent;
     border: none;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
-  }
-
-  .virtual-page .kit-audio-controls .volume-text,
-  .virtual-page .kit-audio-controls .rate-fixed-label {
-    color: var(--palette-cream);
-  }
-
-  .virtual-page .kit-audio-controls #volume-percent {
-    color: color-mix(in srgb, var(--palette-green) 28%, var(--palette-white));
-  }
-
-  .virtual-page .kit-audio-controls #rate-percent {
-    color: color-mix(in srgb, var(--palette-yellow) 22%, var(--palette-white));
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
 
   .virtual-page .battery-rate-container {
@@ -3404,9 +3652,15 @@ ul.sampler-list::-webkit-scrollbar-thumb:hover {
    con Inmersión + Pads. <1180px: layout lineal normal (sin grid).
    Parametrizable: cambia --kit-rail-width y todo se acomoda. */
 :root {
-  --kit-rail-width: 260px;
-  --kit-rail-gap: 0.55rem;
-  --viz-canvas-h: clamp(220px, 28vh, 280px);
+  --kit-rail-width: 280px;
+  --kit-rail-gap: 0.35rem;
+  --viz-canvas-h: clamp(300px, 50vh, 540px);
+}
+
+@media (min-width: 1360px) {
+  :root {
+    --kit-rail-width: 310px;
+  }
 }
 
 @media (min-width: 1180px) {
@@ -3463,19 +3717,28 @@ ul.sampler-list::-webkit-scrollbar-thumb:hover {
 
   .virtual-page .audio-viz-panel {
     grid-area: viz;
-    /* Centrada frente al kit para equilibrar las columnas laterales. */
+    /* Panel único proporcionado y centrado verticalmente frente a los pads */
     align-self: center;
     display: flex;
     flex-direction: column;
+    min-height: 0;
     margin: 0;
-    padding: 0.5rem 0.6rem;
+    padding: 0.55rem 0.65rem 0.6rem;
   }
 
-  /* Canvas con altura fija por token (NUNCA llena la columna) */
-  .virtual-page .audio-viz-canvas {
+  .virtual-page .audio-viz-panel--off {
+    align-self: center;
+    margin-bottom: 0;
+  }
+
+  /* Stage proporcionado (casi cuadrado): shaders WebGL nítidos sin espacio estirado */
+  .virtual-page .audio-viz-stage {
     flex: 0 0 auto;
-    height: var(--viz-canvas-h);
-    max-height: var(--viz-canvas-h);
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 1.05;
+    min-height: 240px;
+    max-height: clamp(280px, 44vh, 380px);
   }
 
   /* El panel "Más" ya vive en el rail: columna de grupos, sin dropdown */
@@ -3644,26 +3907,14 @@ ul.sampler-list::-webkit-scrollbar-thumb:hover {
   .virtual-page .kit-play-stage .kit-audio-controls {
     width: fit-content;
     max-width: calc(100% - 1rem);
-    padding: 0.35rem 0.85rem;
-    gap: 0.2rem 0.65rem;
-    color: var(--palette-cream);
-    background: color-mix(in srgb, var(--palette-night-card) 68%, transparent);
-    border: 1px solid color-mix(in srgb, var(--palette-cream) 38%, transparent);
-    border-radius: 999px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
-  }
-
-  .virtual-page .kit-audio-controls .volume-text,
-  .virtual-page .kit-audio-controls .rate-fixed-label {
-    color: var(--palette-cream);
-  }
-
-  .virtual-page .kit-audio-controls #volume-percent {
-    color: color-mix(in srgb, var(--palette-green) 25%, var(--palette-white));
-  }
-
-  .virtual-page .kit-audio-controls #rate-percent {
-    color: color-mix(in srgb, var(--palette-yellow) 18%, var(--palette-white));
+    flex-wrap: nowrap;
+    white-space: nowrap;
+    padding: 0.12rem 0.2rem;
+    gap: 0.2rem 0.75rem;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
   }
 
   .virtual-page .battery-rate-container {
@@ -3710,8 +3961,12 @@ ul.sampler-list::-webkit-scrollbar-thumb:hover {
 }
 
 @media (min-width: 768px) and (max-width: 1179px) {
+  .virtual-page .audio-viz-panel {
+    margin-bottom: 3.5rem;
+  }
+
   .virtual-page .audio-viz-header {
     box-sizing: border-box;
-    padding-right: 9.5rem;
+    padding-right: 0;
   }
 }

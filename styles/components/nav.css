@@ -74,34 +74,65 @@
 
 .main-nav a,
 .nav-menu a {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  color: rgba(255, 255, 255, 0.92);
+  color: rgba(255, 255, 255, 0.88);
   font-family: var(--font-body);
   font-size: 0.9rem;
   font-weight: 700;
   text-decoration: none;
-  letter-spacing: 0.01em;
+  letter-spacing: 0.015em;
   line-height: 1.2;
-  padding: 0.48em 0.78em;
-  border-radius: 999px;
+  padding: 0.5em 0.78em;
+  border-radius: 8px;
   background: transparent;
-  transition: color 0.16s ease, background 0.16s ease;
+  transition: color 0.18s ease, background 0.18s ease;
   white-space: nowrap;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+}
+
+.main-nav a::after,
+.nav-menu a::after {
+  content: '';
+  position: absolute;
+  left: 0.75em;
+  right: 0.75em;
+  bottom: 0.16em;
+  height: 2.5px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--palette-green), var(--palette-yellow), var(--palette-red));
+  transform: scaleX(0);
+  transform-origin: center;
+  opacity: 0;
+  transition: transform 0.22s ease, opacity 0.22s ease;
+  pointer-events: none;
 }
 
 .main-nav a:hover,
 .nav-menu a:hover {
-  color: var(--palette-yellow);
-  background: rgba(255, 255, 255, 0.1);
+  color: var(--palette-white);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.main-nav a:hover::after,
+.nav-menu a:hover::after {
+  transform: scaleX(0.75);
+  opacity: 0.5;
 }
 
 .main-nav a.active,
 .nav-menu a.active {
-  color: var(--palette-ink);
-  background: var(--palette-yellow);
-  text-shadow: none;
+  color: var(--palette-white);
+  background: transparent;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
+}
+
+.main-nav a.active::after,
+.nav-menu a.active::after {
+  transform: scaleX(1);
+  opacity: 1;
+  box-shadow: 0 0 8px color-mix(in srgb, var(--palette-yellow) 45%, transparent);
 }
 
 .main-nav a:focus-visible,
@@ -195,8 +226,15 @@
   }
 
   .nav-menu a.active {
-    background: var(--palette-yellow);
-    color: var(--palette-ink);
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--palette-white);
+  }
+
+  .nav-menu a::after {
+    left: 0.95em;
+    right: 0.95em;
+    bottom: 0.34em;
+    height: 2px;
   }
 }
 

@@ -277,8 +277,7 @@
       </div>
       <p class="edit-mode-hint" id="edit-mode-hint" hidden>
         <i class="fa-solid fa-pencil" aria-hidden="true"></i>
-        Tocá un pad para cambiarlo. Los cambios se guardan solos en el kit activo.
-        <strong>Listo</strong> arriba para volver a tocar.
+        Tocá un pad para editar · <strong>Listo</strong> para volver
       </p>
       <div class="kit-play">
         <aside class="kit-play-sidebar" id="kit-play-sidebar" aria-label="Controles y grabaciones">
@@ -334,9 +333,26 @@
       <section class="audio-viz-panel" id="audio-viz-panel" aria-label="Visualizador de audio">
         <div class="audio-viz-header">
           <span class="audio-viz-title"><i class="fa-solid fa-wave-square" aria-hidden="true"></i> Visualizador</span>
-          <button type="button" id="audio-viz-toggle" class="ctrl-btn audio-viz-toggle" aria-pressed="true">Activo</button>
+          <div class="audio-viz-actions">
+            <button type="button" id="audio-viz-expand" class="ctrl-btn audio-viz-icon-btn" aria-pressed="false" aria-label="Agrandar visualizador" title="Modo Show (Esc para cerrar)">
+              <i class="fa-solid fa-expand" aria-hidden="true"></i>
+            </button>
+            <button type="button" id="audio-viz-toggle" class="ctrl-btn audio-viz-toggle" aria-pressed="true">Activo</button>
+          </div>
         </div>
-        <canvas id="audio-viz-canvas" class="audio-viz-canvas" aria-hidden="true"></canvas>
+        <div class="audio-viz-stage" id="audio-viz-stage">
+          <canvas id="audio-viz-canvas" class="audio-viz-canvas" aria-hidden="true"></canvas>
+          <canvas id="audio-viz-gl" class="audio-viz-canvas audio-viz-canvas--gl hidden" aria-hidden="true"></canvas>
+        </div>
+        <div class="audio-viz-switcher" role="group" aria-label="Cambiar gráfico visual">
+          <button type="button" id="audio-viz-prev" class="ctrl-btn audio-viz-nav-btn" aria-label="Gráfico anterior" title="Anterior">
+            <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+          </button>
+          <button type="button" id="audio-viz-preset" class="audio-viz-preset-label" aria-live="polite" title="Siguiente gráfico">2/13 · Alquimia</button>
+          <button type="button" id="audio-viz-next" class="ctrl-btn audio-viz-nav-btn" aria-label="Siguiente gráfico" title="Siguiente">
+            <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+          </button>
+        </div>
       </section>
     </div>
 

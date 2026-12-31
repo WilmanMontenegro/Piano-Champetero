@@ -1,8 +1,14 @@
 /**
  * Folder-style sampler picker for the edit modal.
+ * Organizes sounds by the same pack/machine folders used in biblioteca.html
+ * (derived from SAMPLER_REDIRECTS).
  */
 
-import { samplerBasename, samplerUrl } from './sampler-path.js';
+import { samplerBasename } from './sampler-path.js';
+import { SAMPLER_REDIRECTS } from './sampler-redirects.js';
+
+const SIN_PACK = 'Sin pack clasificado';
+const ALL_PACKS = '__ALL__';
 
 /** @type {{ root: object, files: object[] } | null} */
 let catalog = null;
@@ -77,6 +83,50 @@ export function buildLegacyCatalog(legacyList) {
   };
 }
 
+function foldText(text) {
+  return String(text || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+}
+
+function packLabelFromOldPath(oldPath) {
+  const parts = String(oldPath || '').split('/').map((p) => p.trim()).filter(Boolean);
+  if (parts.length <= 1) return SIN_PACK;
+  let folders = parts.slice(0, -1);
+  if (folders[0] === 'FDY' && folders.length > 1) folders = folders.slice(1);
+  if (folders[0] === 'GALERIA CHAMPETA') {
+    return folders.length > 1 ? folders[1] : 'GALERIA CHAMPETA';
+  }
+  return folders[0];
+}
+
+function buildPackByFileName() {
+  const byName = new Map();
+  for (const [oldPath, current] of Object.entries(SAMPLER_REDIRECTS)) {
+    const pack = packLabelFromOldPath(oldPath);
+    const keys = [String(current).toLowerCase(), samplerBasename(String(current)).toLowerCase()];
+    for (const key of keys) {
+      if (!key) continue;
+      const list = byName.get(key) || [];
+      if (!list.includes(pack)) list.push(pack);
+      byName.set(key, list);
+    }
+  }
+  return byName;
+}
+
+function choosePackLabel(file, packByName) {
+  const candidates = packByName.get(String(file.path).toLowerCase())
+    || packByName.get(samplerBasename(String(file.path)).toLowerCase())
+    || [];
+  const real = candidates.find((p) => p !== SIN_PACK);
+  if (real) return real;
+  if (candidates.length) return candidates[0];
+  if (file.folder) return packLabelFromOldPath(`${file.folder}/x`);
+  return SIN_PACK;
+}
+
 /**
  * @param {HTMLElement} rootEl
  * @param {{
@@ -96,8 +146,22 @@ export function mountSamplerBrowser(rootEl, opts) {
   const listEl = rootEl.querySelector('#sampler-list') || rootEl;
   const searchEl = rootEl.querySelector('#sampler-search');
 
+  // Dynamic breadcrumb bar above the list when browsing inside a folder
+  let folderBar = rootEl.querySelector('.sampler-folder-bar');
+  if (!folderBar && listEl.parentNode) {
+    folderBar = document.createElement('div');
+    folderBar.className = 'sampler-folder-bar';
+    folderBar.hidden = true;
+    listEl.parentNode.insertBefore(folderBar, listEl);
+  }
+
   /** @type {object[]} */
   let allFiles = [];
+  /** @type {Array<{ name: string, files: object[] }>} */
+  let packs = [];
+  /** @type {Map<string, string>} */
+  let packOfPath = new Map();
+  let activePack = ''; // '' = root folder grid/list; ALL_PACKS = all files; else pack name
   let selectedPath = opts.currentPath || '';
   let searchQuery = '';
   let onSelect = opts.onSelect;
@@ -105,15 +169,106 @@ export function mountSamplerBrowser(rootEl, opts) {
   /** @type {(path: string) => string[]} */
   let getUsage = typeof opts.getUsage === 'function' ? opts.getUsage : () => [];
 
-  /** Flat list: no folders, so the picker is one long searchable column. */
-  function flatFiles() {
+  function rebuildPacks() {
+    const packByName = buildPackByFileName();
+    const map = new Map();
+    packOfPath = new Map();
+    for (const file of allFiles) {
+      const pack = choosePackLabel(file, packByName);
+      packOfPath.set(file.path, pack);
+      const list = map.get(pack) || [];
+      list.push(file);
+      map.set(pack, list);
+    }
+    packs = Array.from(map.entries())
+      .map(([name, files]) => ({
+        name,
+        files: files.slice().sort((a, b) => a.name.localeCompare(b.name, 'es')),
+      }))
+      .sort((a, b) => {
+        if (a.name === SIN_PACK) return 1;
+        if (b.name === SIN_PACK) return -1;
+        return a.name.localeCompare(b.name, 'es');
+      });
+  }
+
+  function sortedAllFiles() {
     return allFiles.slice().sort((a, b) => a.name.localeCompare(b.name, 'es'));
+  }
+
+  function renderFolderBar(label, count) {
+    if (!folderBar) return;
+    if (!activePack || searchQuery.trim()) {
+      folderBar.hidden = true;
+      folderBar.replaceChildren();
+      return;
+    }
+    folderBar.hidden = false;
+    folderBar.replaceChildren();
+
+    const backBtn = document.createElement('button');
+    backBtn.type = 'button';
+    backBtn.className = 'sampler-back-btn';
+    backBtn.innerHTML = '<i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Carpetas';
+    backBtn.addEventListener('click', () => {
+      activePack = '';
+      render();
+    });
+
+    const title = document.createElement('span');
+    title.className = 'sampler-folder-current';
+    title.textContent = label;
+
+    const countEl = document.createElement('span');
+    countEl.className = 'sampler-folder-count';
+    countEl.textContent = String(count);
+
+    folderBar.append(backBtn, title, countEl);
+  }
+
+  function createFolderRow(name, count, targetPack, isAll = false, isCurrent = false) {
+    const li = document.createElement('li');
+    li.className = 'sampler-folder-item' + (isCurrent ? ' sampler-folder-item--current' : '');
+    li.tabIndex = 0;
+    li.setAttribute('role', 'button');
+
+    const icon = document.createElement('i');
+    icon.className = `fa-solid ${isAll ? 'fa-layer-group' : 'fa-folder'} sampler-folder-icon`;
+    icon.setAttribute('aria-hidden', 'true');
+
+    const label = document.createElement('span');
+    label.className = 'sampler-folder-name';
+    label.textContent = name;
+
+    const badge = document.createElement('span');
+    badge.className = 'sampler-folder-count';
+    badge.textContent = String(count);
+
+    const chev = document.createElement('i');
+    chev.className = 'fa-solid fa-chevron-right sampler-folder-chev';
+    chev.setAttribute('aria-hidden', 'true');
+
+    li.append(icon, label, badge, chev);
+
+    const openFolder = () => {
+      activePack = targetPack;
+      listEl.scrollTop = 0;
+      render();
+    };
+    li.addEventListener('click', openFolder);
+    li.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openFolder();
+      }
+    });
+    return li;
   }
 
   const PAGE_SIZE = 150;
 
-  /** Renders in batches so 2 000+ rows never block the modal from opening. */
-  function renderList(files, emptyText) {
+  /** Renders in batches so large packs never block the modal. */
+  function renderFiles(files, emptyText, showFolderSubtitle = false) {
     listEl.innerHTML = '';
     if (!files.length) {
       const empty = document.createElement('li');
@@ -128,7 +283,9 @@ export function mountSamplerBrowser(rootEl, opts) {
       const frag = document.createDocumentFragment();
       const end = Math.min(rendered + PAGE_SIZE, files.length);
       for (; rendered < end; rendered++) {
-        frag.appendChild(createFileRow(files[rendered].path, files[rendered].name));
+        const f = files[rendered];
+        const subtitle = showFolderSubtitle ? (packOfPath.get(f.path) || '') : '';
+        frag.appendChild(createFileRow(f.path, f.name, subtitle));
       }
       listEl.appendChild(frag);
     };
@@ -151,7 +308,7 @@ export function mountSamplerBrowser(rootEl, opts) {
     more.observe(sentinel);
   }
 
-  function createFileRow(path, label) {
+  function createFileRow(path, label, folderSubtitle = '') {
     const li = document.createElement('li');
     li.className = 'sampler-item';
     li.tabIndex = 0;
@@ -163,6 +320,12 @@ export function mountSamplerBrowser(rootEl, opts) {
     nameEl.className = 'sampler-item-name';
     nameEl.textContent = label.replace(/\.[^.]+$/, '');
     main.appendChild(nameEl);
+    if (folderSubtitle) {
+      const folderEl = document.createElement('span');
+      folderEl.className = 'sampler-item-folder';
+      folderEl.textContent = folderSubtitle;
+      main.appendChild(folderEl);
+    }
     li.appendChild(main);
 
     if (usedBy.length) {
@@ -194,7 +357,6 @@ export function mountSamplerBrowser(rootEl, opts) {
       li.classList.add('selected');
       selectedPath = path;
       onSelect(path);
-      // Fire-and-forget: preview cancels prior via epoch (await stacked races)
       void onPreview(path);
     };
     li.addEventListener('click', () => activate());
@@ -207,16 +369,63 @@ export function mountSamplerBrowser(rootEl, opts) {
     return li;
   }
 
-  function render() {
-    if (searchQuery.trim()) {
-      const needle = searchQuery.trim().toLowerCase();
-      const hits = flatFiles().filter(
-        (f) => f.name.toLowerCase().includes(needle) || f.path.toLowerCase().includes(needle)
-      );
-      renderList(hits, 'Sin resultados.');
+  function renderFolders() {
+    renderFolderBar('', 0);
+    listEl.innerHTML = '';
+    if (!packs.length) {
+      const empty = document.createElement('li');
+      empty.className = 'sampler-empty';
+      empty.textContent = 'No hay sonidos.';
+      listEl.appendChild(empty);
       return;
     }
-    renderList(flatFiles(), 'No hay sonidos.');
+
+    const currentPack = selectedPath
+      ? packOfPath.get(selectedPath) || packOfPath.get(samplerBasename(selectedPath)) || ''
+      : '';
+
+    const frag = document.createDocumentFragment();
+    frag.appendChild(createFolderRow('Todos los sonidos', allFiles.length, ALL_PACKS, true, false));
+    for (const p of packs) {
+      const isCurrent = Boolean(currentPack && currentPack === p.name);
+      frag.appendChild(createFolderRow(p.name, p.files.length, p.name, false, isCurrent));
+    }
+    listEl.appendChild(frag);
+  }
+
+  function render() {
+    if (searchQuery.trim()) {
+      const needle = foldText(searchQuery.trim());
+      const hits = sortedAllFiles().filter((f) => {
+        const pack = packOfPath.get(f.path) || '';
+        return foldText(f.name).includes(needle)
+          || foldText(f.path).includes(needle)
+          || foldText(pack).includes(needle);
+      });
+      renderFolderBar('', 0);
+      renderFiles(hits, 'Sin resultados.', true);
+      return;
+    }
+
+    if (!activePack) {
+      renderFolders();
+      return;
+    }
+
+    if (activePack === ALL_PACKS) {
+      renderFolderBar('Todos los sonidos', allFiles.length);
+      renderFiles(sortedAllFiles(), 'No hay sonidos.', true);
+      return;
+    }
+
+    const found = packs.find((p) => p.name === activePack);
+    if (!found) {
+      activePack = '';
+      renderFolders();
+      return;
+    }
+    renderFolderBar(found.name, found.files.length);
+    renderFiles(found.files, 'Carpeta vacía.', false);
   }
 
   function openAtPath(path) {
@@ -230,6 +439,7 @@ export function mountSamplerBrowser(rootEl, opts) {
     } else if (opts.legacyList?.length) {
       allFiles = buildLegacyCatalog(opts.legacyList).files;
     }
+    rebuildPacks();
     openAtPath(selectedPath);
   });
 
@@ -247,6 +457,7 @@ export function mountSamplerBrowser(rootEl, opts) {
       getUsage = typeof nextOpts.getUsage === 'function' ? nextOpts.getUsage : () => [];
       selectedPath = nextOpts.currentPath || '';
       searchQuery = '';
+      activePack = '';
       if (searchEl) searchEl.value = '';
       openAtPath(selectedPath);
     },
@@ -265,12 +476,4 @@ export function mountSamplerBrowser(rootEl, opts) {
 
 function pathsMatch(a, b) {
   return a.replace(/\\/g, '/').toLowerCase() === b.replace(/\\/g, '/').toLowerCase();
-}
-
-function escapeHtml(text) {
-  return String(text)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
 }

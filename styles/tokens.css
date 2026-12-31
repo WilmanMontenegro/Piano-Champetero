@@ -109,8 +109,8 @@
   --chrome-btn-bg: color-mix(in srgb, var(--color-surface-yellow) 72%, var(--palette-white));
   --chrome-btn-bg-hover: color-mix(in srgb, var(--palette-yellow) 18%, var(--palette-white));
   --chrome-btn-fg: var(--palette-ink);
-  --chrome-btn-border: color-mix(in srgb, var(--palette-yellow) 42%, transparent);
-  --chrome-btn-border-hover: color-mix(in srgb, var(--palette-green) 48%, transparent);
+  --chrome-btn-border: transparent;
+  --chrome-btn-border-hover: transparent;
   --chrome-label: color-mix(in srgb, var(--palette-ink) 78%, var(--palette-green));
   --chrome-btn-shadow: 0 1px 3px color-mix(in srgb, var(--palette-yellow) 22%, transparent);
   --chrome-bar-bg: color-mix(in srgb, var(--color-surface-yellow) 65%, transparent);
@@ -245,7 +245,7 @@
   /* Pads / toms — feedback */
   --pad-glow-idle: color-mix(in srgb, var(--color-rasta-yellow) 35%, transparent);
   --pad-hit-ring: color-mix(in srgb, var(--color-rasta-yellow) 95%, transparent);
-  --pad-border: rgba(255, 255, 255, 0.5);
+  --pad-border: transparent;
   --tom-glow-idle: color-mix(in srgb, var(--palette-yellow) 40%, transparent);
   --hit-flash-duration: 0.105s;
   --pad-edit-pulse: var(--palette-coral);
@@ -265,10 +265,10 @@
     var(--pad-fill-end) 100%
   );
   --pad-fill-hit: var(--pad-fill);
-  --pad-gap: 10px;
-  --pad-grid-pad: 8px;
+  --pad-gap: 8px;
+  --pad-grid-pad: 4px;
   --pad-view-max-width: min(1420px, 96%);
-  --pad-view-padding: 0.35rem 1rem 0.2rem;
+  --pad-view-padding: 0.1rem 0.35rem 0.08rem;
   --pad-item-padding: clamp(2px, 0.45vw, 4px);
   --pad-item-radius: 10px;
   /* Letra + nombre SIEMPRE: escala con el tamaño real del pad (--pad-size, la fija JS).
@@ -344,11 +344,11 @@
     color-mix(in srgb, var(--palette-yellow) 30%, var(--palette-ink)),
     color-mix(in srgb, var(--palette-red) 28%, var(--palette-ink))
   );
-  --chrome-btn-bg: color-mix(in srgb, #2a2a22 88%, var(--palette-yellow));
-  --chrome-btn-bg-hover: color-mix(in srgb, #333328 85%, var(--palette-yellow));
+  --chrome-btn-bg: rgba(255, 255, 255, 0.08);
+  --chrome-btn-bg-hover: rgba(255, 255, 255, 0.15);
   --chrome-btn-fg: #eaeaea;
-  --chrome-btn-border: color-mix(in srgb, var(--palette-yellow) 28%, transparent);
-  --chrome-btn-border-hover: color-mix(in srgb, var(--palette-green) 40%, transparent);
+  --chrome-btn-border: transparent;
+  --chrome-btn-border-hover: transparent;
   --chrome-label: color-mix(in srgb, #ddd 80%, var(--palette-yellow));
   --chrome-btn-shadow: 0 1px 4px color-mix(in srgb, var(--palette-black) 30%, transparent);
   /* Anillo de foco en tema oscuro */
@@ -374,7 +374,7 @@
   );
   --pad-glow-idle: color-mix(in srgb, var(--color-rasta-yellow) 38%, transparent);
   --pad-hit-ring: color-mix(in srgb, var(--color-rasta-yellow) 82%, transparent);
-  --pad-border: color-mix(in srgb, var(--palette-yellow) 42%, transparent);
+  --pad-border: transparent;
   --pad-key-color: color-mix(in srgb, #eaeaea 92%, var(--palette-yellow));
   --pad-sound-color: color-mix(in srgb, #e0e0e0 72%, transparent);
   --tom-glow-idle: color-mix(in srgb, var(--palette-yellow) 36%, transparent);
@@ -384,9 +384,9 @@
 @media (min-width: 768px) and (max-width: 1023px) {
   :root {
     --pad-gap: 7px;
-    --pad-grid-pad: 7px;
+    --pad-grid-pad: 4px;
     --pad-view-max-width: min(1180px, 100%);
-    --pad-view-padding: 0.4rem 1.15rem 0.3rem;
+    --pad-view-padding: 0.12rem 0.4rem 0.08rem;
     --pad-item-padding: clamp(3px, 0.8vw, 5px);
   }
 }
@@ -394,10 +394,10 @@
 @media (max-width: 767px) {
   :root {
     --pad-gap: 6px;
-    --pad-grid-pad: 6px;
+    --pad-grid-pad: 4px;
     --pad-view-max-width: 100%;
     /* ~0.55–0.65rem side inset — pads fill width without edge-stick */
-    --pad-view-padding: 0.3rem 0.6rem 0.2rem;
+    --pad-view-padding: 0.1rem 0.25rem 0.08rem;
     --pad-item-padding: clamp(3px, 0.8vw, 5px);
   }
 }

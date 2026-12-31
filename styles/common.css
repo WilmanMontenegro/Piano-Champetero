@@ -127,9 +127,8 @@ header {
   background-position: center 42%;
   color: var(--color-blanco);
   padding: 0;
-  border-bottom: 3px solid transparent;
-  border-image: var(--gradient-card-edge) 1;
-  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.22);
+  border-bottom: none;
+  box-shadow: none;
   flex-shrink: 0;
   width: 100%;
   position: relative;

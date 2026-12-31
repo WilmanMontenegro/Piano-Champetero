@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bateria-champeta-v366';
+const CACHE_NAME = 'bateria-champeta-v368';
 
 /**
  * Precache only real files (GitHub Pages returns 404 for bare directories).
@@ -36,6 +36,7 @@ const STATIC_ASSETS = [
   '/js/common.js',
   '/js/audio-bus.js',
   '/js/audio-visualizer.js',
+  '/js/gl-visualizer.js',
   '/js/sampler-path.js',
   '/js/sampler-redirects.js',
   '/js/sampler-browser.js',
